@@ -36,3 +36,49 @@ This project addresses that gap by building a reproducible pipeline that cleans 
 2. **Concentration & Inequality:** To what extent is total procurement value concentrated among specific entities, categories, or high-value awards?
 3. **Statistical Outliers & Anomalies:** Which transactions or spending lines deviate substantially from peer-group medians or expected ranges based on transparent statistical thresholds (such as IQR or z-scores/ratios)?
 4. **Trends & Forecasting:** What multi-period trends appear over time, and what short-term trajectories or scenarios are suggested by historical patterns—alongside key data limitations and caveats?
+
+# PPRA Open Contracting Dataset — Stage 1 Output Guide
+
+
+
+When we ran the first preview cell in `inspect_data.ipynb`, Python opened the first 5 rows of each file inside `kenya_ppra_full.csv/full` without loading the entire multi-megabyte dataset at once
+
+Think of the five files like different pages of a public procurement notebook:
+
+* **`main.csv` (~87.78 MB, 15 columns):** The **tender overview**—who is buying (`buyer_id`, `buyer_name`, such as Kakamega County Government or Office of the Prime Cabinet Secretary), what they are buying (`tender_title`), whether it is `works`, `services`, or `goods` (`tender_mainProcurementCategory`), how they are buying it (`tender_procurementMethod`, such as `open` or `direct`), and tender dates
+* **`awards.csv` (~23.69 MB, 9 columns):** The **winning award details**—how much was awarded (`value_amount`) in Kenya Shillings (`KES`), contract start/end dates, and links back to the tender (`main_ocid`, `main_id`)
+* **`awards_suppliers.csv` (~11.13 MB, 5 columns):** The **winners list**—which supplier (`name`, such as *Bush and Beach Travel and Safaris Limited*) is linked to which award (`awards_id`) and tender (`main_ocid`)
+* **`contracts.csv` (~30.58 MB, 12 columns):** The **signed contract stage**—links to the award (`awardID`) and tender (`main_ocid`), contract value (`value_amount` in `KES`), `dateSigned`, and contract period dates
+* **`parties.csv` (~159.33 MB, 16 columns):** The **directory of buyers and suppliers**—lists organizations (`id`, `name`), their `roles` (`buyer` or `supplier`), address details, and supplier contact/registration details
+
+---
+
+## Visual Output Snapshots (Stage 1 Inspection)
+
+### 1. VS Code Setup & Notebook View
+![VS Code Explorer and inspect_data.ipynb](docs/screenshots/screenshot_379.png)
+
+### 2. `main.csv` Preview (Buyers, Categories, Methods & Dates)
+![main.csv sample output](docs/screenshots/screenshot_380.png)
+
+![main.csv tender period and award criteria columns](docs/screenshots/screenshot_381.png)
+
+### 3. `awards.csv` and `awards_suppliers.csv` Previews
+![awards.csv and awards_suppliers.csv sample output](docs/screenshots/screenshot_382.png)
+
+### 4. `contracts.csv` and `parties.csv` Previews
+![contracts.csv and parties.csv sample output](docs/screenshots/screenshot_383.png)
+
+![parties.csv address and supplier contact columns](docs/screenshots/screenshot_384.png)
+
+---
+
+## Stage 1 Concepts in Plain Language
+
+* **Row Grain (What One Row Represents):** Each table has a different "unit" per row—one row in `main.csv` represents a tender release record, one row in `awards.csv` represents an award entry, one row in `awards_suppliers.csv` pairs an award with a supplier, one row in `contracts.csv` represents a contract record, and one row in `parties.csv` represents a buyer or supplier tied to a tender release (`main_ocid`)[cite: 7, 9, 10, 11]. Because one tender can have multiple awards, suppliers, or contracts, we must be careful not to double-count money when joining tables.
+* **Units & Currency:** Monetary amounts (`value_amount`) appear in **Kenya Shillings (`KES`)**, and timestamps include `+03:00` (East Africa Time)[cite: 7, 9].
+* **Reporting Periods (Annual, Quarterly, Cumulative):** Dates in `main.csv`, `awards.csv`, and `contracts.csv` let us group records by calendar year, quarter, or Kenyan fiscal year (July–June), and track cumulative totals over time[cite: 7, 9, 10]. Missing values (`NaN`)—especially in optional fields like descriptions, end dates, or addresses—are normal in real public data and must be checked before calculating averages or totals[cite: 8, 9, 10, 11].
+* **Stage 1 Deliverables:**
+  1. **Data Dictionary:** Column names, meanings, data types, and missing-value notes for each of the 5 files.
+  2. **Profiling Notebook:** `01_data_understanding.ipynb` covering row counts, data types, unique values, descriptive statistics, and date/currency checks.
+  3. **Coverage Matrix:** Which tables have dates, amounts (`KES`), buyer/supplier names, and join keys (`main_ocid`, `id`, `awardID`, `awards_id`)[cite: 7, 9, 10, 11].
