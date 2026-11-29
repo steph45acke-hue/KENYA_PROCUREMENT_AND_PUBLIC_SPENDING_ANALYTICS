@@ -89,8 +89,7 @@ Think of the five files like different pages of a public procurement notebook:
 
 ## Visual Snapshot (Row Counts & Column Types)
 
-![Exact row counts and column data types for main.csv and awards.csv](docs/screenshots/Screenshot%20%28386%29.png)[cite: 13]
-
+![Exact row counts and column data types for main.csv and awards.csv](docs/Screenshot%20%28386%29.png)
 ---
 
 ## What This Output Tells Us in Simple Words
