@@ -84,3 +84,24 @@ Think of the five files like different pages of a public procurement notebook:
   1. **Data Dictionary:** Column names, meanings, data types, and missing-value notes for each of the 5 files.
   2. **Profiling Notebook:** `01_data_understanding.ipynb` covering row counts, data types, unique values, descriptive statistics, and date/currency checks.
   3. **Coverage Matrix:** Which tables have dates, amounts (`KES`), buyer/supplier names, and join keys (`main_ocid`, `id`, `awardID`, `awards_id`).
+
+  # PPRA Open Contracting Dataset — Row Counts & Data Types (`dtypes`) Guide
+
+## Visual Snapshot (Row Counts & Column Types)
+
+![Exact row counts and column data types for main.csv and awards.csv](docs/screenshots/Screenshot%20%28386%29.png)
+
+---
+
+## What This Output Tells Us in Simple Words
+
+Running the row-count and data-type (`dtypes`) check reveals two big things before we start cleaning:
+
+* **How Large the Tables Are:** `main.csv` has **262,961 rows** across **15 columns**, and `awards.csv` has **110,408 rows** across **9 columns** in the visible portion. The remaining tables (`awards_suppliers.csv`, `contracts.csv`, and `parties.csv`) also have tens of thousands to hundreds of thousands of rows, which is why checking samples first keeps VS Code fast
+* **How Data Types (`dtypes`) Look Right Now:**
+  * Most text, ID, and date columns—such as `id`, `date`, `ocid`, `buyer_name`, `tender_title`, `tender_mainProcurementCategory`, `tender_procurementMethod`, `tender_tenderPeriod_startDate`, and `tender_tenderPeriod_endDate`—are currently stored as text (`str` / `object`)[cite: 13].
+  * Numeric identifier/amount columns—such as `buyer_id` (`int64`), `tender_awardCriteria` (`float64`), and `value_amount` (`float64`)—are stored as numbers
+* **What We Will Fix Later During Cleaning:**
+  * Date columns currently stored as text (`str`) will need to be converted into real datetime formats so we can group by year, quarter, or fiscal year.
+  * IDs like `buyer_id` should be handled carefully so leading zeros or long identifiers aren't accidentally altered, and `value_amount` should be checked for missing values or zeros before summing or calculating averages
+  * Long text outputs in Jupyter (`print(sample.dtypes.to_string())`) can truncate in the middle when printing multiple files at once, so printing one file at a time or using a clean summary table makes reading easier
