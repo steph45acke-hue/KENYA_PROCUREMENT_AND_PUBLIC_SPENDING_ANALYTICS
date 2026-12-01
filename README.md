@@ -151,3 +151,16 @@ Across the first **10,000 rows** of every table, every checked identifier column
 * **`parties.csv`:** `id` has `6,869` unique values and `main_ocid` / `main_id` each have `3,419` unique values, showing organizations and tenders repeat across party rows.
 
 **Why this matters:** Joining `main.csv` directly to multi-row child tables without understanding granularity can repeat rows and inflate financial totals (`value_amount` in `KES`). Always confirm join keys and aggregation levels before computing totals.
+## Financial Distribution & Currency Check (`awards.csv`, 25,000-Row Sample)
+
+![Currency counts and descriptive statistics for value_amount across 25,000 rows of awards.csv](docs/Screenshot%20%28389%29.png)
+
+### What This Tells Us Before Modeling or Summarizing Spend
+
+Across the first **25,000 rows** of `awards.csv`, every record is in **KES**, and the distribution of `value_amount` is heavily right-skewed:
+
+* **Currency Consistency:** All **25,000** sampled rows list `value_currency` as `KES`, with no missing or alternative currencies in this slice.
+* **Typical vs. Average Award:** The **median (`50%`)** is **KES 500,000.00** (interquartile range: **KES 110,237.50** at `25%` to **KES 2,700,000.00** at `75%`), whereas the **mean** is **KES 11,834,094.97** with a standard deviation of **KES 306,468,271.58**.
+* **High-Value Outliers & Zeros:** The **99th percentile** reaches **KES 144,402,491.33**, and the maximum value in the sample reaches **KES 42,516,053,525.00**. There are also **249** rows with `0.00` and **0** negative rows.
+
+**Why this matters:** Because a small number of multi-million- and multi-billion-KES awards pull up the mean so strongly, reporting **both median and mean** (and inspecting zero-value records carefully) gives a much more honest picture of Kenyan procurement than relying on averages alone.
