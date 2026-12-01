@@ -135,3 +135,19 @@ Here is what stood out in the visible output:
 * **Safe vs. Caution Columns:** We can rely heavily on complete identifier and financial fields (like `value_amount`, `value_currency`, `id`, and `main_id`), while treating sparse columns (like `description` or `tender_awardCriteria`) cautiously rather than assuming a blank means zero or invalid[cite: 10].
 * **Date & Location Filtering:** Because some period start/end dates and address/contact fields have missing entries, we should check how many rows remain non-null whenever we filter by date range or supplier location[cite: 10].
 * **Cleaner Cell Viewing:** When printing summaries for multiple files at once, Jupyter can truncate long outputs—inspecting one file at a time or printing compact tables keeps every line visible[cite: 10].
+
+## Unique Values & Join Key Check (10,000-Row Sample)
+
+![Unique values and missing counts across key identifier columns in all five PPRA CSV files](docs/Screenshot%20%28388%29.png)
+
+### What This Check Tells Us Before Joining Tables
+
+Across the first **10,000 rows** of every table, every checked identifier column had **0 missing values**, and the counts of unique values reveal **one-to-many** relationships that we must respect before summing `KES` amounts:
+
+* **`main.csv`:** `id`, `ocid`, and `tender_id` are all unique (`10,000` each) in the sample, while `buyer_id` has `401` unique buyers across those tenders.
+* **`awards.csv`:** `id` is unique (`10,000`), while `main_ocid` and `main_id` each have `8,517` unique values—indicating some tenders have multiple awards.
+* **`awards_suppliers.csv`:** `awards_id` has `10,000` unique values, `id` has `9,158`, and `main_ocid` / `main_id` each have `8,613`—indicating suppliers and tenders can span multiple rows.
+* **`contracts.csv`:** `id` and `awardID` each have `10,000` unique values, while `main_ocid` and `main_id` each have `8,517`—mirroring tender-to-award-to-contract hierarchies.
+* **`parties.csv`:** `id` has `6,869` unique values and `main_ocid` / `main_id` each have `3,419` unique values, showing organizations and tenders repeat across party rows.
+
+**Why this matters:** Joining `main.csv` directly to multi-row child tables without understanding granularity can repeat rows and inflate financial totals (`value_amount` in `KES`). Always confirm join keys and aggregation levels before computing totals.
