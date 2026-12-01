@@ -164,3 +164,16 @@ Across the first **25,000 rows** of `awards.csv`, every record is in **KES**, an
 * **High-Value Outliers & Zeros:** The **99th percentile** reaches **KES 144,402,491.33**, and the maximum value in the sample reaches **KES 42,516,053,525.00**. There are also **249** rows with `0.00` and **0** negative rows.
 
 **Why this matters:** Because a small number of multi-million- and multi-billion-KES awards pull up the mean so strongly, reporting **both median and mean** (and inspecting zero-value records carefully) gives a much more honest picture of Kenyan procurement than relying on averages alone.
+## Date Range & Timezone Check (`main.csv`, 25,000-Row Sample in EAT `+03:00`)
+
+![Date parsing check, earliest and latest EAT timestamps, and yearly record counts for main.csv](docs/Screenshot%20%28390%29.png)
+
+### What This Tells Us About Time-Based Analysis
+
+Converting `date` timestamps in `main.csv` to East Africa Time (`Africa/Nairobi`, `+03:00`) across the first **25,000 rows** shows clean formatting alongside important year-by-year quirks:
+
+* **Zero Parse Errors:** All **25,000** sampled dates parsed cleanly with **0** invalid entries.
+* **Span in Sample:** Timestamps run from **2018-07-31 16:23:37+03:00** to **2026-05-10 21:07:36+03:00**.
+* **Yearly Counts & Missing Year in Sample:** Counts are distributed across `2018` (`453`), `2019` (`5,198`), `2021` (`3,352`), `2022` (`1,391`), `2023` (`1,871`), `2024` (`1,704`), `2025` (`8,156`), and `2026` (`2,875`), with **no rows for `2020`** in this slice and **2026** ending on May 10, 2026.
+
+**Why this matters:** Because `2026` in this sample only runs through May and some years have uneven record counts (and `2020` does not appear in the first 25,000 rows), we should inspect full-table date coverage before comparing raw annual totals or growth rates.
