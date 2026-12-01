@@ -104,3 +104,34 @@ Running the row-count and data-type (`dtypes`) check reveals two big things befo
   * Date columns currently stored as text (`str`) will need to be converted into real datetime formats so we can group by year, quarter, or fiscal year.
   * IDs like `buyer_id` should be handled carefully so leading zeros or long identifiers aren't accidentally altered, and `value_amount` should be checked for missing values or zeros before summing or calculating averages[cite: 13].
   * Long text outputs in Jupyter (`print(sample.dtypes.to_string())`) can truncate in the middle when printing multiple files at once, so printing one file at a time or using a clean summary table makes reading easier[cite: 13].
+  # PPRA Open Contracting Dataset — Missing Values (`NaN`) Guide
+
+## Visual Snapshot (10,000-Row Missing-Value Check)
+
+![Missing-value percentages across main.csv, awards.csv, and awards_suppliers.csv](docs/Screenshot%20%28387%29.png)[cite: 10]
+
+---
+
+## What This Output Tells Us in Simple Words
+
+When we checked the first **10,000 rows** of each file for missing values (`NaN`), we saw a very clear pattern: **core tracking and money fields are nearly or completely filled, while optional or extra detail fields are often blank**.
+
+Here is what stood out in the visible output:
+
+* **`main.csv` (Tender Overview):**
+  * Core fields like `id`, `tag`, `date`, and `buyer_id` had **0.00% missing values** in the sample[cite: 10].
+  * Category and tender period dates were almost completely present (`tender_mainProcurementCategory` at **0.17%** missing; `tender_tenderPeriod_startDate` and `tender_tenderPeriod_endDate` at **0.12%** missing)[cite: 10].
+  * `tender_awardCriteria` was missing **77.84%** of the time, meaning many tender records do not list award criteria in this field[cite: 10].
+* **`awards.csv` (Award Amounts & Links):**
+  * Essential columns like `id`, `title`, `value_currency`, `value_amount`, and `main_id` had **0.00% missing values** in the sample—great news for financial analysis[cite: 10].
+  * `description` was missing **84.40%** of the time, while `contractPeriod_startDate` (**30.43%** missing) and `contractPeriod_endDate` (**11.16%** missing) were blank on some records[cite: 10].
+* **`awards_suppliers.csv` (Supplier Details):**
+  * Supplier profile and contact details had noticeable gaps in the sample—such as `contactPoint_name` (**47.02%** missing), `identifier_legalName` (**34.26%** missing), and `address_locality` / `address_countryName` (**34.25%** missing each), with the top of the list truncated in the cell view[cite: 10].
+
+---
+
+## Why This Matters Before Analysis
+
+* **Safe vs. Caution Columns:** We can rely heavily on complete identifier and financial fields (like `value_amount`, `value_currency`, `id`, and `main_id`), while treating sparse columns (like `description` or `tender_awardCriteria`) cautiously rather than assuming a blank means zero or invalid[cite: 10].
+* **Date & Location Filtering:** Because some period start/end dates and address/contact fields have missing entries, we should check how many rows remain non-null whenever we filter by date range or supplier location[cite: 10].
+* **Cleaner Cell Viewing:** When printing summaries for multiple files at once, Jupyter can truncate long outputs—inspecting one file at a time or printing compact tables keeps every line visible[cite: 10].
