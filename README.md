@@ -177,3 +177,14 @@ Converting `date` timestamps in `main.csv` to East Africa Time (`Africa/Nairobi`
 * **Yearly Counts & Missing Year in Sample:** Counts are distributed across `2018` (`453`), `2019` (`5,198`), `2021` (`3,352`), `2022` (`1,391`), `2023` (`1,871`), `2024` (`1,704`), `2025` (`8,156`), and `2026` (`2,875`), with **no rows for `2020`** in this slice and **2026** ending on May 10, 2026.
 
 **Why this matters:** Because `2026` in this sample only runs through May and some years have uneven record counts (and `2020` does not appear in the first 25,000 rows), we should inspect full-table date coverage before comparing raw annual totals or growth rates.
+
+## Stage 2: Data Cleaning Setup (`clean_data.ipynb`)
+
+![Setup cell in clean_data.ipynb confirming RAW_DIR exists and creating data/cleaned](docs/Screenshot%20%28391%29.png)
+
+I created `clean_data.ipynb` so data cleaning stays separate from initial exploration in `inspect_data.ipynb`. In the first cell, I set up path variables with `pathlib.Path`, confirmed `kenya_ppra_full.csv/full` is available (`RAW_DIR exists: True`), and created `data/cleaned` (`C:\Users\USER\OneDrive\New folder\Desktop\KENYA_PROCUREMENT_AND_PUBLIC_SPENDING\data\cleaned`) to hold cleaned outputs without touching the source files.
+
+### Why I Set It Up This Way
+* Keeping raw inputs and cleaned exports in separate folders avoids accidental overwrites while rerunning cells.
+* Using `Path` with `mkdir(parents=True, exist_ok=True)` keeps folder creation safe whether `data/cleaned` already exists or not.
+* Starting with a path check catches directory or working-folder mistakes right away before loading multi-thousand-row tables[cite: 5].
