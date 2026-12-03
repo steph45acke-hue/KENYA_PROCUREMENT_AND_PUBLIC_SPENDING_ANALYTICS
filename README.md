@@ -188,3 +188,27 @@ I created `clean_data.ipynb` so data cleaning stays separate from initial explor
 * Keeping raw inputs and cleaned exports in separate folders avoids accidental overwrites while rerunning cells.
 * Using `Path` with `mkdir(parents=True, exist_ok=True)` keeps folder creation safe whether `data/cleaned` already exists or not.
 * Starting with a path check catches directory or working-folder mistakes right away before loading multi-thousand-row tables[cite: 5].
+
+## Date & Timestamp Audit in `EAT` (`Africa/Nairobi`, `+03:00`)
+
+![Date parsing check across main.csv, awards.csv, and contracts.csv in clean_data.ipynb](docs/Screenshot%20%28413%29.png)
+
+I ran a timestamp check on the first **10,000 rows** of `main.csv`, `awards.csv`, and `contracts.csv`, parsing date strings into UTC first, converting valid timestamps to East Africa Time (`+03:00`), and checking for any non-null values that failed to parse[cite: 6].
+
+### Key Findings from the 10,000-Row Sample
+* **Zero Parse Errors:** Every non-null date field across all three tables had `0` parse errors when converted to `EAT` (`+03:00`).
+* **`main.csv`:**
+  * `date` (`10,000` non-null) spans from `2018-07-31 16:23:37` to `2025-02-05 15:01:59`.
+  * `tender_tenderPeriod_startDate` (`9,988` non-null) shows an earliest value in year `0004` (`0004-04-28 00:00:01`) up to `2025-07-01 00:00:01`.
+  * `tender_tenderPeriod_endDate` (`9,988` non-null) runs from `1999-11-30 00:00:00` to `2024-12-17 00:00:00`.
+* **`awards.csv`:**
+  * `contractPeriod_startDate` (`6,957` non-null) spans from `1025-05-19 00:33:00` to `2026-10-16 00:00:00`.
+  * `contractPeriod_endDate` (`8,884` non-null) spans from `2018-03-23 00:00:00` to `2040-04-17 00:00:00`.
+* **`contracts.csv`:**
+  * `period_startDate` (`9,616` non-null) ranges from `1025-05-19 00:33:00` to `2026-10-16 00:00:00`.
+  * `period_endDate` (`8,884` non-null) ranges from `2018-03-23 00:00:00` to `2040-04-17 00:00:00`.
+  * `dateSigned` (`9,230` non-null) ranges from `2017-06-30 00:00:00` to `2026-10-15 00:00:00`[cite: 6].
+
+### Why This Matters Before Grouping by Year
+* While timestamps parse cleanly without format crashes, period columns contain historical typos or far-future end dates (such as year `0004`, `1025`, or `2040`) alongside missing values[cite: 6].
+* In the next cleaning steps, we will separate reliable event dates (like `date` and `dateSigned`) from period dates, flag out-of-range years instead of blindly dropping rows, and check financial fields (`value_amount`) for zeros and extreme outliers[cite: 6].
