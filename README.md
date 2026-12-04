@@ -212,3 +212,18 @@ I ran a timestamp check on the first **10,000 rows** of `main.csv`, `awards.csv`
 ### Why This Matters Before Grouping by Year
 * While timestamps parse cleanly without format crashes, period columns contain historical typos or far-future end dates (such as year `0004`, `1025`, or `2040`) alongside missing values[cite: 6].
 * In the next cleaning steps, we will separate reliable event dates (like `date` and `dateSigned`) from period dates, flag out-of-range years instead of blindly dropping rows, and check financial fields (`value_amount`) for zeros and extreme outliers[cite: 6].
+## Financial Field Validation (`awards.csv` & `contracts.csv`, 25,000-Row Sample)
+
+![Currency normalization and numeric validation for value_amount across awards.csv and contracts.csv](docs/Screenshot%20%28414%29.png)
+
+I validated `value_currency` and `value_amount` across the first **25,000 rows** of both `awards.csv` and `contracts.csv` in `clean_data.ipynb`. Currency labels were stripped and uppercased, and `value_amount` was converted with `pd.to_numeric(..., errors="coerce")` to check for non-numeric text, zero entries, negative numbers, and contracts at or above **KES 1 billion**[cite: 6].
+
+### Validation Findings
+* **Consistent Currency (`KES`):** All `25,000` sampled rows in both `awards.csv` and `contracts.csv` normalized cleanly to `'KES'`[cite: 6].
+* **Clean Numeric Conversion:** Every non-null `value_amount` (`25,000` rows per file) converted to numeric with `0` coercion errors and `0` negative entries[cite: 6].
+* **Zeros & Billion-KES Contracts:** Both slices contain `249` rows with `0.00` and `31` contracts valued at `>= 1,000,000,000` (`1B KES`), with a maximum value of `42,516,053,525.00`[cite: 6].
+* **Matched Distributions Across Tables:** Both `awards.csv` and `contracts.csv` share the same sample summary (`median`: `500,000.00` KES, `mean`: `11,834,094.97` KES), confirming that contract values mirror award values at this granularity[cite: 6].
+
+### How This Guides the Cleaning Pipeline
+* Rather than deleting zero-value records or capping multi-billion-KES contracts—which can represent framework agreements or major public infrastructure awards—we will preserve the raw `value_amount` values and add explicit indicator flags (`is_zero_value` and `is_mega_contract_1b`) during export[cite: 6].
+* Because `awards.csv` and `contracts.csv` carry matching values for the same procurement records, downstream spend aggregations will sum from a single table at a verified grain to prevent double-counting[cite: 6].
