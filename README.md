@@ -240,3 +240,18 @@ I ran the final export step in `clean_data.ipynb` across the 25,000-row slices o
 ### Why This Wrap-Up Matters for the Next Stage
 * All five cleaned files are now staged in `data/cleaned/` with consistent formatting, `EAT` timestamps on key event dates, and explicit zero/billion-KES flags rather than dropped rows[cite: 7].
 * Updating `select_dtypes(include="object")` to `select_dtypes(include=["object", "string"])` (or filtering string columns explicitly) will keep the notebook warning-free as we move into downstream aggregation and analysis.
+
+## Visual Check 1: Yearly Record Distribution (`cleaned_main.csv`, `EAT +03:00`)
+
+![Record Counts by Year in cleaned_main.csv converted to EAT +03:00](docs/yearly_record_counts_eat.png)
+
+To verify how procurement records are distributed across time after converting `date` to East Africa Time (`Africa/Nairobi`, `+03:00`), I plotted yearly record counts for the **25,000-row** cleaned slice in `cleaned_main.csv` (`docs/yearly_record_counts_eat.png`).
+
+### What the Chart Shows for Procurement Analysis
+* **Heaviest Volume in 2025 & 2019:** `2025` accounts for the largest single-year share (just over `8,100` records), followed by `2019` (`~5,200` records) and `2021` (`~3,350` records).
+* **Active Recent Reporting (`2025–2026`):** `2026` already holds nearly `2,900` records in this slice, reflecting ongoing PPRA portal submissions alongside the transition toward Kenya's Electronic Government Procurement System (`e-GPS`).
+* **Lower Counts in `2018` and `2022–2024`:** `2018` starts small (`~450` records, matching the mid-2018 launch of PPIP open contracting data), while `2022` through `2024` sit between roughly `1,400` and `1,850` records each in the first 25,000 rows.
+* **Missing `2020` in the Sample Slice:** No `2020` bars appear in this first 25,000-row extract, meaning the raw file is not sorted strictly chronologically and `2020` records sit deeper in the full dataset.
+
+### Analytical Takeaway
+* Because row order in `main.csv` mixes multiple reporting years rather than running sequentially from 2018 to 2026, any year-over-year spending comparison should be run on the full table (or stratified by year) and mapped to Kenya's **July 1 – June 30** fiscal calendar before drawing trend conclusions.
