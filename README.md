@@ -227,3 +227,16 @@ I validated `value_currency` and `value_amount` across the first **25,000 rows**
 ### How This Guides the Cleaning Pipeline
 * Rather than deleting zero-value records or capping multi-billion-KES contracts—which can represent framework agreements or major public infrastructure awards—we will preserve the raw `value_amount` values and add explicit indicator flags (`is_zero_value` and `is_mega_contract_1b`) during export[cite: 6].
 * Because `awards.csv` and `contracts.csv` carry matching values for the same procurement records, downstream spend aggregations will sum from a single table at a verified grain to prevent double-counting[cite: 6].
+## Duplicate Check & Cleaned Dataset Export (`data/cleaned/`)
+
+![Duplicate check, pandas string dtype warning, and cleaned CSV exports in clean_data.ipynb](docs/Screenshot%20%28415%29.png)
+
+I ran the final export step in `clean_data.ipynb` across the 25,000-row slices of all five PPRA tables (`main.csv`, `awards.csv`, `awards_suppliers.csv`, `contracts.csv`, and `parties.csv`) to remove exact duplicates, standardize whitespace, convert key dates to `EAT` (`+03:00`), add validation flags (`is_zero_value` and `is_mega_contract_1b`) on numeric `value_amount` columns, and write cleaned CSVs to `data/cleaned/`[cite: 7].
+
+### What the Output Shows
+* **Zero Exact Duplicates:** Every one of the five tables reported `dupes dropped: 0` across the 25,000-row sample, retaining all `25,000` rows per file in `cleaned_main.csv`, `cleaned_awards.csv`, `cleaned_awards_suppliers.csv`, `cleaned_contracts.csv`, and `cleaned_parties.csv`[cite: 7].
+* **Pandas 3 String Dtype Warning:** `select_dtypes(include="object")` triggered a `Pandas4Warning` noting that in newer `pandas` string handling, `'str'` dtypes are included when `'object'` is specified, and recommending explicit string dtype selection for forward compatibility[cite: 7].
+
+### Why This Wrap-Up Matters for the Next Stage
+* All five cleaned files are now staged in `data/cleaned/` with consistent formatting, `EAT` timestamps on key event dates, and explicit zero/billion-KES flags rather than dropped rows[cite: 7].
+* Updating `select_dtypes(include="object")` to `select_dtypes(include=["object", "string"])` (or filtering string columns explicitly) will keep the notebook warning-free as we move into downstream aggregation and analysis.
