@@ -255,3 +255,24 @@ To verify how procurement records are distributed across time after converting `
 
 ### Analytical Takeaway
 * Because row order in `main.csv` mixes multiple reporting years rather than running sequentially from 2018 to 2026, any year-over-year spending comparison should be run on the full table (or stratified by year) and mapped to Kenya's **July 1 – June 30** fiscal calendar before drawing trend conclusions.
+
+## Visual Check 2: Award Value Skew, Zero-Value Records & Mega-Contracts (`cleaned_awards.csv`)
+
+![Award count comparison between zero and positive values alongside a log-scaled award distribution with a 1B KES threshold](docs/award_value_skew_and_zeros.png)
+
+To see how monetary awards behave in practice across Kenya's public procurement records, I plotted `cleaned_awards.csv` (`25,000` rows) across two views in `clean_data.ipynb`: a direct count of **zero-value (`0 KES`) vs. positive-value (`> 0 KES`) awards** on the left, and a **log-scaled distribution of positive award amounts** marked against a **KES 1 billion (`1,000,000,000`)** reference line on the right[cite: 5].
+
+### What the Chart Shows for Public Procurement Analysis
+* **Majority Positive Awards with a Noticeable Zero-Value Slice:** Out of `25,000` cleaned awards, `24,751` carry a positive `KES` amount while `249` sit at `0 KES`
+* **Extreme Right Skew in Spending:** Even on a compressed log axis, award values span many orders of magnitude—from small routine tenders up past the **1B KES** threshold (`31` mega-contracts in this slice, peaking above **KES 42.5 billion**)
+* **Why Averages Alone Mislead:** A handful of multi-billion-shilling awards pulls the sample mean (`KES 11,834,094.97`) far above the typical award (`KES 500,000.00` median)[cite: 5]
+
+### The Real-World Procurement Problem We Are Solving
+In public procurement oversight and budget monitoring, two pitfalls distort conclusions if data cleaning skips context:
+* **Dropping or misreading `0 KES` awards:** Zero-value entries can reflect framework/call-off arrangements, unpriced/placeholder entries, or reporting gaps—deleting them blindly hides completeness issues, while treating them as ordinary completed payouts distorts average contract size
+* **Dropping or ignoring `>= 1B KES` mega-contracts:** High-value infrastructure, medical, or supply awards are genuine outliers in volume, not data-entry mistakes—removing them would erase where large shares of public money are concentrated, whereas keeping them unflagged makes simple averages unrepresentative of typical procurements
+
+### How Our Cleaning Solution Handles Both
+Rather than throwing away records or altering raw amounts, `cleaned_awards.csv` preserves the original `value_amount` (`KES`) and adds explicit boolean audit columns (`is_zero_value` and `is_mega_contract_1b`) so downstream analysis can:
+* Report **both totals and medians/percentiles** (and inspect mega-contracts separately from routine tenders)
+* Audit `0 KES` records transparently without silently losing rows from the procurement trail
