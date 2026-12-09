@@ -276,3 +276,17 @@ In public procurement oversight and budget monitoring, two pitfalls distort conc
 Rather than throwing away records or altering raw amounts, `cleaned_awards.csv` preserves the original `value_amount` (`KES`) and adds explicit boolean audit columns (`is_zero_value` and `is_mega_contract_1b`) so downstream analysis can:
 * Report **both totals and medians/percentiles** (and inspect mega-contracts separately from routine tenders)
 * Audit `0 KES` records transparently without silently losing rows from the procurement trail
+## Visual Check 3: Top 10 Procuring Entities by Tender Volume (`cleaned_main.csv`)
+
+![Horizontal bar chart showing the top 10 procuring entities by tender record count in cleaned_main.csv](docs/top_10_buyers_record_count.png)
+
+To validate entity-level completeness and see which public institutions generate the highest tender volume after whitespace standardization, I ranked the top 10 buyers in `cleaned_main.csv` (`25,000` rows) and saved the chart to `docs/top_10_buyers_record_count.png`[cite: 6].
+
+### What the Chart Shows for Kenyan Public Procurement
+* **Infrastructure & Roads Lead Tender Volume:** **Kenya Rural Roads Authority (KeRRA)** ranks first with `1,402` tender records—roughly `45%` higher than the second-ranked entity—reflecting frequent constituency-level road maintenance and civil works tenders[cite: 6].
+* **Strong County Government Representation:** Seven of the top 10 procuring entities are county governments—**Makueni** (`964`), **Nyandarua** (`685`), **Nakuru** (`607`), **Kakamega** (`466`), **Kitui** (`460`), **Kwale** (`453`), and **Bungoma** (`451`)—highlighting high-frequency decentralized procurement across devolved units[cite: 6].
+* **State Corporations & Statutory Agencies:** **South Nyanza Sugar Company Limited** (`594` records) and **NATIONAL AIDS CONTROL COUNCIL** (`473` records) round out the top 10 alongside infrastructure and county buyers[cite: 6].
+
+### Data Quality & Cleaning Takeaway
+* Standardizing whitespace on buyer names kept multi-word institution labels intact for clean grouping, while casing differences (such as title-case county names vs. uppercase `NATIONAL AIDS CONTROL COUNCIL`) show that normalizing letter case (or matching via `buyer_id`) is essential before aggregating spend across entities so duplicate name variants are never split[cite: 6].
+* High tender count measures **procurement frequency**, not necessarily **highest shilling spend**—combining `cleaned_main.csv` with `cleaned_awards.csv` in the next stage will reveal whether high-volume buyers also lead in total `KES` awarded[cite: 6].
