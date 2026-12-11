@@ -290,3 +290,17 @@ To validate entity-level completeness and see which public institutions generate
 ### Data Quality & Cleaning Takeaway
 * Standardizing whitespace on buyer names kept multi-word institution labels intact for clean grouping, while casing differences (such as title-case county names vs. uppercase `NATIONAL AIDS CONTROL COUNCIL`) show that normalizing letter case (or matching via `buyer_id`) is essential before aggregating spend across entities so duplicate name variants are never split[cite: 6].
 * High tender count measures **procurement frequency**, not necessarily **highest shilling spend**—combining `cleaned_main.csv` with `cleaned_awards.csv` in the next stage will reveal whether high-volume buyers also lead in total `KES` awarded[cite: 6].
+## Visual Check 4: Party Roles & Name Completeness (`cleaned_parties.csv`)
+
+![Side-by-side chart showing party record counts by role and organization name completeness in cleaned_parties.csv](docs/parties_roles_and_name_completeness.png)
+
+Before joining suppliers and procuring entities across tables, I audited `cleaned_parties.csv` (`25,000` rows) to confirm how party roles break down and whether organization names are populated after trimming whitespace (`docs/parties_roles_and_name_completeness.png`)[cite: 6].
+
+### What the Output Shows
+* **Two Active Roles (`supplier` & `buyer`):** Every row in this slice falls cleanly into either `supplier` (`16,474` records, or `65.9%`) or `buyer` (`8,526` records, or `34.1%`), with no malformed or uncategorized role strings[cite: 6].
+* **Suppliers Outnumber Buyers Nearly 2-to-1:** Having roughly twice as many supplier entries as buyer entries reflects multi-lot awards and recurring participation by multiple vendors across tenders[cite: 6].
+* **99.99% Name Completeness:** Out of `25,000` rows, `24,998` carry a populated organization name and only `2` rows (`0.008%`) have a missing or blank name[cite: 6].
+
+### How This Guides Table Joins & Spend Analysis
+* Because `cleaned_parties.csv` mixes buyers and suppliers in a single table, any downstream join must filter on `roles == "supplier"` (or `roles == "buyer"`) alongside the tender/award keys so buyer names are never accidentally counted as winning vendors[cite: 6].
+* For the `2` records missing a party name, joining on party/buyer IDs—or falling back to `buyer_name` in `cleaned_main.csv` when `roles == "buyer"`—keeps those rows traceable without dropping transactions[cite: 6].
