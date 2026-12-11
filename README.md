@@ -308,14 +308,16 @@ Before joining suppliers and procuring entities across tables, I audited `cleane
 
 ### Step 1: Cleaned Dataset Verification & Schema Audit
 
-Before computing procurement metrics, `feature_engineering.ipynb` loads all five cleaned tables from `data/cleaned/` (`25,000` rows each) and initializes `data/features/` for engineered outputs[cite: 5].
+![Feature engineering Step 1 notebook cell verifying shapes and columns of all five cleaned datasets](docs/Screenshot%20%28420%29.png)
 
-* **`cleaned_main.csv`** (`25,000` rows × `15` columns): Core tender/record metadata including `id`, `tag`, `date`, `ocid`, `language`, `initiationType`, `buyer_id`, and `buyer_name`[cite: 5].
-* **`cleaned_awards.csv`** (`25,000` rows × `11` columns): Award entries with `id`, `title`, `value_amount`, `value_currency`, `contractPeriod_startDate`, `main_ocid`, `main_id`, and `contractPeriod_endDate`[cite: 5].
-* **`cleaned_awards_suppliers.csv`** (`25,000` rows × `5` columns): Award-to-supplier links via `id`, `name`, `main_ocid`, `main_id`, and `awards_id`[cite: 5].
-* **`cleaned_contracts.csv`** (`25,000` rows × `14` columns): Contract records with `id`, `title`, `awardID`, `value_amount`, `value_currency`, `period_startDate`, `main_ocid`, and `main_id`[cite: 5].
-* **`cleaned_parties.csv`** (`25,000` rows × `16` columns): Entity records covering `id`, `name`, `roles`, `main_ocid`, `main_id`, and geographic fields (`address_region`, `address_locality`, `address_countryName`)[cite: 5].
+Before computing procurement metrics, `feature_engineering.ipynb` loads all five cleaned tables from `data/cleaned/` (`25,000` rows each) and initializes `data/features/` for engineered outputs[cite: 4].
+
+* **`cleaned_main.csv`** (`25,000` rows × `15` columns): Core tender/record metadata including `id`, `tag`, `date`, `ocid`, `language`, `initiationType`, `buyer_id`, and `buyer_name`
+* **`cleaned_awards.csv`** (`25,000` rows × `11` columns): Award entries with `id`, `title`, `value_amount`, `value_currency`, `contractPeriod_startDate`, `main_ocid`, `main_id`, and `contractPeriod_endDate`
+* **`cleaned_awards_suppliers.csv`** (`25,000` rows × `5` columns): Award-to-supplier links via `id`, `name`, `main_ocid`, `main_id`, and `awards_id`
+* **`cleaned_contracts.csv`** (`25,000` rows × `14` columns): Contract records with `id`, `title`, `awardID`, `value_amount`, `value_currency`, `period_startDate`, `main_ocid`, and `main_id`
+* **`cleaned_parties.csv`** (`25,000` rows × `16` columns): Entity records covering `id`, `name`, `roles`, `main_ocid`, `main_id`, and geographic fields (`address_region`, `address_locality`, `address_countryName`)[cite: 4]
 
 ### Why This Schema Check Matters Before Feature Calculation
-* **Consistent Relational Keys:** `main_ocid` and `main_id` appear across `awards`, `suppliers`, `contracts`, and `parties` (alongside `ocid` in `main`), giving clear join keys to link buyers, suppliers, awards, and dates without guessing column names[cite: 5].
-* **Controlled Granularity:** Because `suppliers`, `contracts`, and `parties` can hold multiple child rows per tender or award, verifying shapes and keys up front prevents accidental row multiplication when calculating award counts, expenditure shares, and supplier totals[cite: 5].
+* **Consistent Relational Keys:** `main_ocid` and `main_id` appear across `awards`, `suppliers`, `contracts`, and `parties` (alongside `ocid` in `main`), giving clear join keys to link buyers, suppliers, awards, and dates without guessing column names
+* **Controlled Granularity:** Because `suppliers`, `contracts`, and `parties` can hold multiple child rows per tender or award, verifying shapes and keys up front prevents accidental row multiplication when calculating award counts, expenditure shares, and supplier totals[cite: 4]
