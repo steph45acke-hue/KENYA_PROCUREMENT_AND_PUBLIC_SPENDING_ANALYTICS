@@ -397,3 +397,19 @@ Step 6 audits all four engineered feature datasets in `data/features/` (`17,369`
 ### Business & Governance Solution
 * **Ready-to-Consume Analytical Layer:** Consolidating buyer, supplier, procurement-method, and monthly temporal/ratio features into clean, audited CSV files gives dashboards, SQL marts, and statistical models a consistent, version-controlled input layer[cite: 6].
 * **Reproducible Quality Gate:** Re-running Step 6 after any upstream edit acts as an automated release check before publishing notebooks, reports, or stakeholder summaries[cite: 6].
+## Exploratory Data Analysis (`eda.ipynb`)
+
+### Step 1: EDA Environment Setup & Dataset Inventory
+
+![EDA Step 1 notebook output showing loaded cleaned and feature datasets along with the EDA output directory](docs/Screenshot%20%28427%29.png)
+
+Step 1 initializes `eda.ipynb`, defines reusable column-mapping (`find_col`) and non-parametric percentile-summary (`summarize_skewed_series`) utilities for right-skewed monetary columns, prepares the `data/eda` output folder, and inventories all available cleaned and engineered datasets[cite: 6].
+
+### What the Output Shows
+* **Balanced Cleaned Layer:** Loads `5` cleaned datasets (`cleaned_awards.csv`, `cleaned_awards_suppliers.csv`, `cleaned_contracts.csv`, `cleaned_main.csv`, and `cleaned_parties.csv`), each containing `25,000` rows across `5` to `16` columns[cite: 6].
+* **Engineered Feature Layer Ready:** Loads `5` feature datasets (`buyer_features.csv`, `feature_catalog_summary.csv`, `procurement_method_features.csv`, `supplier_features.csv`, and `temporal_and_ratio_features.csv`) ranging from `4` to `16,837` rows[cite: 6].
+* **Dedicated EDA Output Folder:** Creates `data/eda` so summary tables and findings export cleanly without cluttering `data/cleaned` or `data/features`[cite: 6].
+
+### Business & Governance Solution
+* **Median & Percentile Guardrails for Skewed Public Money:** Public budgets, expenditure lines, and procurement awards typically follow heavy-tailed distributions where a few large items pull the mean upward; summarizing `p10` through `p99`, `IQR`, and `mean_to_median_ratio` establishes typical values alongside extreme-tail exposure[cite: 6].
+* **Single Source of Truth Across Pipeline Layers:** Auditing row counts, column schemas, and file sizes upfront prevents silent schema mismatches before diving into cross-dataset fiscal and procurement comparisons[cite: 6].
