@@ -349,3 +349,17 @@ Step 3 aggregates award amounts across `16,837` unique supplier groups against t
 ### Business & Governance Solution
 * **One-Off Mega-Award vs. Repeat-Vendor Scrutiny:** Separating single-award mega-winners (`supplier_award_count == 1` and `supplier_mega_1b_count >= 1`) from multi-award vendors (`CIC General Insurance Limited`, `WEST TRAVEL & TOURS LTD`) helps procurement auditors distinguish concentrated high-value capital/supply awards from recurring framework or service relationships[cite: 4].
 * **Concentration & Sector Benchmarking:** Pairing `supplier_share_pct` with `supplier_award_count` across construction, energy, insurance, and travel/logistics highlights where public spend clusters and guides competition and vendor-concentration reviews[cite: 4].
+### Step 4: Procurement-Method Value & Count Shares (`procurement_method_features.csv`)
+
+![Feature engineering Step 4 notebook output showing procurement method totals, award counts, mega-award counts, value shares, and count shares](docs/Screenshot%20%28423%29.png)
+
+Step 4 evaluates all `25,000` award records (`KES 295,852,374,281.98` total spend) across procurement methods and exports the resulting share table to `data/features/procurement_method_features.csv`[cite: 4].
+
+### What the Output Shows
+* **Value vs. Volume Asymmetry in `direct` Procurement:** Although `direct` procurement accounts for just `343` awards (`1.37%` count share), it captures `KES 47.45B` (`16.04%` value share) and includes `1` mega-award (`>= KES 1B`), averaging roughly `KES 138.33M` per award compared with `open` tender (`8,543` awards, `34.17%` count share, `KES 82.07B` or `27.74%` value share, and `10` mega-awards, averaging roughly `KES 9.61M` per award)[cite: 4].
+* **Minimal Spend Footprint for `selective` Tendering:** `selective` procurement records `264` awards (`1.06%` count share), `KES 4.57B` (`1.54%` value share), and `0` mega-awards[cite: 4].
+* **Unmatched Key Bucket:** `Unmatched Method` captures `15,850` awards (`63.40%` count share), `KES 161.77B` (`54.68%` value share), and `20` mega-awards where tender join keys did not align with `main_df`[cite: 4].
+
+### Business & Governance Solution
+* **Competition & Non-Competitive Spend Audit:** Comparing `proc_method_value_share_pct` against `proc_method_count_share_pct` immediately flags high-value non-competitive awards (`direct` and `selective`) that carry disproportionate financial weight relative to their record count so oversight reviews can verify statutory justification and market competition[cite: 4].
+* **Join-Key Governance Before Final Reporting:** Because `Unmatched Method` mirrors the same `15,850` records and `KES 161.77B` seen in buyer mapping, resolving cross-table key alignment (`ocid` / `main_ocid` / `main_id`) will unlock method and buyer attribution across more than half of total spend[cite: 4].
