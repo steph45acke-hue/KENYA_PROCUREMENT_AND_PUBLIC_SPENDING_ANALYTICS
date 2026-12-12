@@ -363,3 +363,19 @@ Step 4 evaluates all `25,000` award records (`KES 295,852,374,281.98` total spen
 ### Business & Governance Solution
 * **Competition & Non-Competitive Spend Audit:** Comparing `proc_method_value_share_pct` against `proc_method_count_share_pct` immediately flags high-value non-competitive awards (`direct` and `selective`) that carry disproportionate financial weight relative to their record count so oversight reviews can verify statutory justification and market competition[cite: 4].
 * **Join-Key Governance Before Final Reporting:** Because `Unmatched Method` mirrors the same `15,850` records and `KES 161.77B` seen in buyer mapping, resolving cross-table key alignment (`ocid` / `main_ocid` / `main_id`) will unlock method and buyer attribution across more than half of total spend[cite: 4].
+### Step 5: Tender-to-Award Duration, Period Growth & Ratio Features (`temporal_and_ratio_features.csv`)
+
+![Feature engineering Step 5 notebook output showing temporal metrics, cycle durations, and period-over-period growth](docs/Screenshot%20%28424%29.png)
+
+![Feature engineering Step 5 notebook output showing cycle duration distributions, reversed date counts, and ratio metrics](docs/Screenshot%20%28425%29.png)
+
+Step 5 evaluates comparable tender-to-award cycle durations, monthly spend/count trajectories, and guardrailed value ratios, exporting the monthly feature table to `data/features/temporal_and_ratio_features.csv` across `1,409` valid comparable durations, `4,769` reversed or out-of-order date pairs, and an overall award-to-contract spend ratio of `1.0000`[cite: 4, 5].
+
+### What the Output Shows
+* **Cycle Duration Behavior:** Where valid comparable date pairs exist (`2026-02` through `2026-06` in the tail slice), median tender-to-award duration ranges from `35.01` days (`2026-05`, `27` valid pairs) to `101.60` days (`2026-06`, `7` valid pairs), while `2026-07` onward shows `0` valid comparable pairs (`NaN`)[cite: 4, 5].
+* **Reversed Date Pairs & Period Label Hygiene:** Reversed/out-of-order date pairs cluster in earlier months (`65` in `2026-02`, `65` in `2026-03`, `27` in `2026-04`), and a malformed period label (`24-10`) appears at the bottom of the sorted period list due to two-digit year formatting in raw dates[cite: 4, 5].
+* **Monthly Spend Swings & Ratio Guardrail:** Monthly spend shifts sharply—jumping `+988.41%` (`+KES 8.53B`) in `2026-04` to `KES 9.39B` before dropping `-97.70%` (`-KES 9.17B`) in `2026-05`—while `overall_award_to_contract_ratio` holds at `1.0` (`1.0000`) under safe division[cite: 4, 5].
+
+### Business & Governance Solution
+* **Cycle-Time & Date-Order Quality Gate:** Filtering out reversed or non-comparable date pairs (`4,769` flagged rows) prevents distorted cycle-time averages and highlights specific periods (`2026-02` to `2026-04`) and date formats (`24-10`) for source-data validation[cite: 4, 5].
+* **Spike & Drop Investigation:** Pairing month-over-month spend and award-count growth (`mom_spend_growth_pct`, `mom_count_growth_pct`) with average award value (`period_avg_award_kes`) helps oversight teams distinguish bulk high-value award waves from broad increases in procurement activity[cite: 4, 5].
