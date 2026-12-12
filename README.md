@@ -335,3 +335,17 @@ Step 2 aggregates award amounts from `cleaned_awards.csv` by procuring entity an
 ### Business & Governance Solution
 * **Spend-vs.-Frequency Risk & Oversight Triage:** Pairing `buyer_total_award_kes`, `buyer_award_count`, and `buyer_expenditure_share` with `buyer_mega_1b_count` and `buyer_zero_award_count` lets oversight teams separate high-frequency routine procurement from concentrated mega-contract exposure and zero-value/placeholder entries.
 * **Audit-Safe Key Reconciliation:** Retaining `Unmatched Buyer` as an explicit bucket prevents silent data loss and gives a clear diagnostic target before finalizing entity-level public spending dashboards or audit queries.
+### Step 3: Supplier Award Totals, Counts & Market Shares (`supplier_features.csv`)
+
+![Feature engineering Step 3 notebook output showing top suppliers by award value, unique award counts, mega-award counts, and expenditure shares](docs/Screenshot%20%28422%29.png)
+
+Step 3 aggregates award amounts across `16,837` unique supplier groups against the `KES 295,852,374,281.98` total award reference and writes the resulting table to `data/features/supplier_features.csv`[cite: 4].
+
+### What the Output Shows
+* **Single Mega-Awards Drive Top Spend:** Several top-ranked vendors reach multi-billion-shilling totals from just `1` award (`>= KES 1B`), including **LINZI FINCO LLP** (`KES 42.52B`, `14.37%` share, `1` award), **China Wu Yi Co. Ltd** (`KES 7.50B`, `2.53%` share, `1` award), **CHINA STATE CONSTRUCTION ENGINEERING CORP. (KE...** (`KES 4.99B`, `1.69%` share, `1` award), **HOMESTEAD ENTERPRISES** (`KES 4.87B`, `1.65%` share, `1` award), **Rubis Energy Kenya** (`KES 3.87B`, `1.31%` share, `1` award), **STECOL CORPORATION LIMITED** (`KES 2.17B`, `0.73%` share, `1` award), and **Tosha Holdings Limited** (`KES 1.89B`, `0.64%` share, `1` award)[cite: 4].
+* **Repeat Winners Across Multiple Awards:** Other high-value vendors combine repeat award wins with mega-contract exposure, notably **CIC General Insurance Limited** (`KES 14.96B`, `5.06%` share across `11` awards, `1` mega-award), **WEST TRAVEL & TOURS LTD** (`KES 7.90B`, `2.67%` share across `8` awards, `1` mega-award), and **TODDY CIVIL ENGINEERING COMPANY LIMITED** (`KES 2.09B`, `0.71%` share across `3` awards, `1` mega-award)[cite: 4].
+* **Zero-Value Guardrail Holds Clean:** Every one of the top `10` suppliers records `0` zero-value awards (`supplier_zero_award_count == 0`) while each holds `1` mega-award (`>= KES 1B`)[cite: 4].
+
+### Business & Governance Solution
+* **One-Off Mega-Award vs. Repeat-Vendor Scrutiny:** Separating single-award mega-winners (`supplier_award_count == 1` and `supplier_mega_1b_count >= 1`) from multi-award vendors (`CIC General Insurance Limited`, `WEST TRAVEL & TOURS LTD`) helps procurement auditors distinguish concentrated high-value capital/supply awards from recurring framework or service relationships[cite: 4].
+* **Concentration & Sector Benchmarking:** Pairing `supplier_share_pct` with `supplier_award_count` across construction, energy, insurance, and travel/logistics highlights where public spend clusters and guides competition and vendor-concentration reviews[cite: 4].
