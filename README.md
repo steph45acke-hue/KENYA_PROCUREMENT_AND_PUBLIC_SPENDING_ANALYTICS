@@ -413,3 +413,23 @@ Step 1 initializes `eda.ipynb`, defines reusable column-mapping (`find_col`) and
 ### Business & Governance Solution
 * **Median & Percentile Guardrails for Skewed Public Money:** Public budgets, expenditure lines, and procurement awards typically follow heavy-tailed distributions where a few large items pull the mean upward; summarizing `p10` through `p99`, `IQR`, and `mean_to_median_ratio` establishes typical values alongside extreme-tail exposure[cite: 6].
 * **Single Source of Truth Across Pipeline Layers:** Auditing row counts, column schemas, and file sizes upfront prevents silent schema mismatches before diving into cross-dataset fiscal and procurement comparisons[cite: 6].
+### Step 2: Procurement Awards, Contracts, Methods, Buyers & Suppliers EDA (`eda_procurement_monetary_percentiles.csv`)
+
+![EDA Step 2 notebook output showing top buyers and suppliers by total award value](docs/Screenshot%20%28432%29.png)
+
+![EDA Step 2 notebook output showing top suppliers and procurement method totals](docs/Screenshot%20%28430%29.png)
+
+![EDA Step 2 notebook output showing procurement methods and the start of skewed monetary percentiles](docs/Screenshot%20%28428%29.png)
+
+![EDA Step 2 notebook output showing full percentile thresholds and mean-to-median skew ratios](docs/Screenshot%20%28429%29.png)
+
+Step 2 evaluates right-skewed monetary distributions across procurement awards, contracts, buyers, suppliers, and procurement methods using medians and percentiles, saving the summary to `data/eda/eda_procurement_monetary_percentiles.csv`[cite: 6, 7, 8, 10].
+
+### What the Output Shows
+* **Severe Right-Skew Across Individual Awards:** Among `24,751` positive awards (`KES 295.85B` total), the median award (`p50`) is `KES 520,000.00` while the mean is `KES 11,953,148.33` (`mean_to_median_ratio` of `22.99`), with `p90` at `KES 8,600,000.00`, `p99` at `KES 145,322,820.96`, and `max` at `KES 42,516,053,525.00`[cite: 6, 7].
+* **Extreme Concentration Among Buyers & Suppliers:** Across `414` positive buyers (`median` `KES 14,618,196.50`, `mean` `KES 714,619,261.55`, skew ratio `48.89`), `Sports, Arts and Social Development Fund` (`KES 42.52B` across `2` awards, `14.37%` share) and `Kenya National Highway Authority` (`KES 21.70B` across `130` awards, `7.33%` share) rank at the top of matched entities; among `12,985` positive suppliers (`median` `KES 990,000.00`, `mean` `KES 16,749,898.65`, skew ratio `16.92`), `LINZI FINCO LLP` alone accounts for `KES 42.52B` (`14.37%` share) from `1` award[cite: 6, 7, 8, 10].
+* **Non-Competitive Value Density:** `direct` procurement accounts for only `1.37%` of award count (`343` awards) yet `16.04%` of total value (`KES 47.45B`), whereas `open` accounts for `34.17%` of count (`8,543` awards) and `27.74%` of value (`KES 82.07B`)[cite: 6, 8].
+
+### Business & Governance Solution
+* **Prioritize Outliers & High-Value Direct Awards:** Because typical awards sit near `KES 520,000` while the top `1%` (`p99+`) drives massive capital exposure, oversight reviews should target mega-awards, concentrated single-award suppliers, and high-value `direct` procurements rather than relying on average award size[cite: 6, 7, 8, 10].
+* **Remediate Unmatched Records (`54.68%` of Spend):** `Unmatched Buyer` and `Unmatched Method` each hold `15,850` awards totaling `KES 161.77B` (`54.68%`), making join-key reconciliation essential before drawing final institution-level conclusions[cite: 6, 8, 10].
