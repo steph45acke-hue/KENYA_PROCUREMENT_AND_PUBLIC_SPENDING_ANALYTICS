@@ -1,0 +1,5 @@
+feature_file,rows,columns,file_size_kb,infinite_values,null_cells,column_list
+buyer_features.csv,415,8,39.17,0,0,"buyer_clean, buyer_total_award_kes, buyer_award_count, buyer_positive_award_count, buyer_zero_award_count, buyer_mega_1b_count, buyer_expenditure_share, buyer_expenditure_share_pct"
+supplier_features.csv,16837,7,1250.54,0,0,"supplier_clean, supplier_total_award_kes, supplier_award_count, supplier_zero_award_count, supplier_mega_1b_count, supplier_share, supplier_share_pct"
+procurement_method_features.csv,4,8,0.55,0,0,"proc_method_clean, proc_method_total_kes, proc_method_award_count, proc_method_mega_1b_count, proc_method_value_share, proc_method_value_share_pct, proc_method_count_share, proc_method_count_share_pct"
+temporal_and_ratio_features.csv,113,12,14.64,0,73,"period_ym, period_award_count, period_total_award_kes, period_valid_duration_count, period_median_duration_days, period_mean_duration_days, period_reversed_date_count, mom_spend_change_kes, mom_spend_growth_pct, mom_count_growth_pct, overall_award_to_contract_ratio, period_avg_award_kes"

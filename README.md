@@ -379,3 +379,21 @@ Step 5 evaluates comparable tender-to-award cycle durations, monthly spend/count
 ### Business & Governance Solution
 * **Cycle-Time & Date-Order Quality Gate:** Filtering out reversed or non-comparable date pairs (`4,769` flagged rows) prevents distorted cycle-time averages and highlights specific periods (`2026-02` to `2026-04`) and date formats (`24-10`) for source-data validation[cite: 4, 5].
 * **Spike & Drop Investigation:** Pairing month-over-month spend and award-count growth (`mom_spend_growth_pct`, `mom_count_growth_pct`) with average award value (`period_avg_award_kes`) helps oversight teams distinguish bulk high-value award waves from broad increases in procurement activity[cite: 4, 5].
+### Step 6: Feature Catalog & Integrity Audit (`feature_catalog_summary.csv`)
+
+![Feature engineering Step 6 notebook output verifying four engineered feature files, total rows, zero infinite values, and missing-cell counts](docs/Screenshot%20%28426%29.png)
+
+Step 6 audits all four engineered feature datasets in `data/features/` (`17,369` total rows across all tables) and exports a master manifest to `data/features/feature_catalog_summary.csv` with `0` infinite values across every numeric column[cite: 6].
+
+### What the Output Shows
+* **Complete Feature Inventory:** All four feature tables are verified on disk:
+  * `buyer_features.csv`: `415` rows × `8` columns (`39.17` KB, `0` infinite values, `0` null cells)
+  * `supplier_features.csv`: `16,837` rows × `7` columns (`1,250.54` KB, `0` infinite values, `0` null cells)
+  * `procurement_method_features.csv`: `4` rows × `8` columns (`0.55` KB, `0` infinite values, `0` null cells)
+  * `temporal_and_ratio_features.csv`: `113` rows × `12` columns (`14.64` KB, `0` infinite values, `73` null cells)[cite: 6]
+* **Division-by-Zero Guardrail Verified:** Every table passes with `0` infinite values, confirming `safe_divide` and numeric coercion prevented `inf` / `-inf` artifacts[cite: 6].
+* **Expected Missingness in Temporal Table:** The `73` null cells in `temporal_and_ratio_features.csv` align with expected edge cases such as first-period month-over-month deltas and periods lacking valid comparable tender-to-award date pairs[cite: 5, 6].
+
+### Business & Governance Solution
+* **Ready-to-Consume Analytical Layer:** Consolidating buyer, supplier, procurement-method, and monthly temporal/ratio features into clean, audited CSV files gives dashboards, SQL marts, and statistical models a consistent, version-controlled input layer[cite: 6].
+* **Reproducible Quality Gate:** Re-running Step 6 after any upstream edit acts as an automated release check before publishing notebooks, reports, or stakeholder summaries[cite: 6].
