@@ -321,3 +321,17 @@ Before computing procurement metrics, `feature_engineering.ipynb` loads all five
 ### Why This Schema Check Matters Before Feature Calculation
 * **Consistent Relational Keys:** `main_ocid` and `main_id` appear across `awards`, `suppliers`, `contracts`, and `parties` (alongside `ocid` in `main`), giving clear join keys to link buyers, suppliers, awards, and dates without guessing column names
 * **Controlled Granularity:** Because `suppliers`, `contracts`, and `parties` can hold multiple child rows per tender or award, verifying shapes and keys up front prevents accidental row multiplication when calculating award counts, expenditure shares, and supplier totals[cite: 4]
+### Step 2: Buyer Award Totals, Counts & Expenditure Shares (`buyer_features.csv`)
+
+![Feature engineering Step 2 notebook output displaying total award spend, unique buyer count, and top buyer expenditure shares](docs/Screenshot%20%28421%29.png)
+
+Step 2 aggregates award amounts from `cleaned_awards.csv` by procuring entity and writes the engineered table to `data/features/buyer_features.csv` across `415` unique buyer groups, representing `KES 295,852,374,281.98` in total award spend (`15,850` rows mapped to `Unmatched Buyer` totaling `KES 161.77B` or `54.68%` of recorded value, alongside `190` zero-value records and `20` awards of `KES 1B+`).
+
+### What the Output Shows
+* **Spend Concentration vs. Tender Volume:** High-value awards drive massive spend even from a small number of records—for instance, **Sports, Arts and Social Development Fund** (`KES 42.52B`, `14.37%` share across `2` awards with `1` mega-award `>= KES 1B`) and **Kenya National Highway Authority** (`KES 21.70B`, `7.33%` share across `130` awards with `5` mega-awards) rank at the top of matched entities, whereas **Kwale County Government** logs `204` awards at `KES 1.73B` (`0.59%` share).
+* **Institution & County Footprint:** National infrastructure and funds (**KeNHA**, **Kenya Urban Roads Authority** at `KES 4.09B` / `1.38%`, **KEMSA** at `KES 3.50B` / `1.18%`), tertiary and TVET institutions (**The Nyeri National Polytechnic** at `KES 7.93B` / `2.68%`, **Chuka University** at `KES 6.08B` / `2.05%`), state enterprises (**The East African Portland Cement Company** at `KES 2.39B` / `0.81%`), and counties (**Meru County Government** at `KES 2.13B` / `0.72%`, **Kwale County Government**) all surface with distinct spend-to-count profiles.
+* **Key Linkage Audit Finding (`Unmatched Buyer`):** Over half of total award value (`54.68%`) lands under `Unmatched Buyer` (`15,850` records), signaling a key-alignment opportunity (`main_ocid` vs. `ocid`, `main_id`, or `buyer_id` / `parties.csv` fallback) rather than dropping high-value awards silently.
+
+### Business & Governance Solution
+* **Spend-vs.-Frequency Risk & Oversight Triage:** Pairing `buyer_total_award_kes`, `buyer_award_count`, and `buyer_expenditure_share` with `buyer_mega_1b_count` and `buyer_zero_award_count` lets oversight teams separate high-frequency routine procurement from concentrated mega-contract exposure and zero-value/placeholder entries.
+* **Audit-Safe Key Reconciliation:** Retaining `Unmatched Buyer` as an explicit bucket prevents silent data loss and gives a clear diagnostic target before finalizing entity-level public spending dashboards or audit queries.
