@@ -433,3 +433,17 @@ Step 2 evaluates right-skewed monetary distributions across procurement awards, 
 ### Business & Governance Solution
 * **Prioritize Outliers & High-Value Direct Awards:** Because typical awards sit near `KES 520,000` while the top `1%` (`p99+`) drives massive capital exposure, oversight reviews should target mega-awards, concentrated single-award suppliers, and high-value `direct` procurements rather than relying on average award size[cite: 6, 7, 8, 10].
 * **Remediate Unmatched Records (`54.68%` of Spend):** `Unmatched Buyer` and `Unmatched Method` each hold `15,850` awards totaling `KES 161.77B` (`54.68%`), making join-key reconciliation essential before drawing final institution-level conclusions[cite: 6, 8, 10].
+### Step 3: National & County Budgets, Expenditure, Recurrent/Development Split & Revenue Scan (`eda_national_county_fiscal_summary.csv`)
+
+![EDA Step 3 notebook output showing fiscal keyword scan results, locked file handling, and buyer expenditure share percentiles](docs/Screenshot%20%28433%29.png)
+
+Step 3 scans `25` readable tables across the workspace for national and county budget, actual expenditure, recurrent versus development allocation, and revenue fields—gracefully skipping locked files like `kenya_ppra_full.csv`—and exports the percentile summary to `data/eda/eda_national_county_fiscal_summary.csv`[cite: 10].
+
+### What the Output Shows
+* **Resilient Workspace Scan & Duplicate Path Overlap:** Across `25` scanned tables, `kenya_ppra_full.csv` was safely skipped due to a `PermissionError` lock without halting execution, while `4` matching expenditure-share columns surfaced (`buyer_expenditure_share` and `buyer_expenditure_share_pct` appearing once via `features/buyer_features` and once via `data/features/buyer_features.csv`)[cite: 10].
+* **Extreme Buyer Share Skewness (`414` Buyers):** Across the `414` matched buyers (`sum` of `1.0` share / `100.0%` share), the median (`p50`) buyer holds just `0.000049` (`0.004941%`) of total procurement expenditure, `p75` is `0.000232` (`0.023200%`), `p90` is `0.001344` (`0.134360%`), and `p99` reaches `0.019672` (`1.967200%`), producing a `mean_to_median_ratio` of `48.8856`[cite: 10].
+* **Missing External Macro/County Fiscal Tables in Current CSV Scan:** Dedicated national and county budget, actual expenditure, recurrent/development split, and revenue columns were not present inside the currently readable CSV files in the scan[cite: 10].
+
+### Business & Governance Solution
+* **Fault-Tolerant Audit Pipeline & Deduplicated Lineage:** Handling file locks gracefully (`PermissionError`) and deduplicating `rglob` vs. preloaded keys prevents pipeline crashes and double-counting in summary manifests[cite: 10].
+* **Skew-Aware Budget & Expenditure Benchmarking:** Because buyer expenditure shares exhibit a `48.89x` mean-to-median skew (with `99%` of buyers below `~1.97%` share each), pairing procurement expenditure shares with dedicated National Treasury / Controller of Budget (CoB) national and county budget, recurrent/development, actual expenditure, and revenue tables will enable apples-to-apples budget-absorption and fiscal-concentration audits[cite: 10].
