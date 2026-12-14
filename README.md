@@ -447,3 +447,17 @@ Step 3 scans `25` readable tables across the workspace for national and county b
 ### Business & Governance Solution
 * **Fault-Tolerant Audit Pipeline & Deduplicated Lineage:** Handling file locks gracefully (`PermissionError`) and deduplicating `rglob` vs. preloaded keys prevents pipeline crashes and double-counting in summary manifests[cite: 10].
 * **Skew-Aware Budget & Expenditure Benchmarking:** Because buyer expenditure shares exhibit a `48.89x` mean-to-median skew (with `99%` of buyers below `~1.97%` share each), pairing procurement expenditure shares with dedicated National Treasury / Controller of Budget (CoB) national and county budget, recurrent/development, actual expenditure, and revenue tables will enable apples-to-apples budget-absorption and fiscal-concentration audits[cite: 10].
+### Step 4: Cross-Cutting EDA Synthesis & Deliverables Export (`eda_key_findings.csv` & `eda_findings_report.md`)
+
+![EDA Step 4 notebook output showing export of consolidated findings CSV and Markdown report along with key percentile and skew metrics](docs/Screenshot%20%28434%29.png)
+
+Step 4 consolidates the Step 2 procurement percentile metrics and Step 3 fiscal/expenditure-share scan results into two structured deliverables inside `data/eda/`: `eda_key_findings.csv` (`10` rows) and `eda_findings_report.md`.
+
+### What the Output Shows
+* **Unified 10-Row Findings Catalog:** Combines `6` `Procurement & Spend` metrics (`Awards (> 0 KES)`, `Awards (incl. 0 KES)`, `Contracts (> 0 KES)`, `Buyer Totals (> 0 KES)`, `Supplier Totals (> 0 KES)`, and `Procurement Method Totals (> 0 KES)`) with `4` `Fiscal & Expenditure Share` metrics from `buyer_features`[cite: 8].
+* **Consistent Skew Diagnostics Across Layers:** Confirms heavy right-skew across procurement records (e.g., `22.9868x` mean-to-median ratio for positive awards, `48.8856x` for buyer totals, and `48.8856x` for buyer expenditure shares across `414` buyers)[cite: 8].
+* **Portable Reporting Artifacts:** Produces both a machine-readable CSV (`data/eda/eda_key_findings.csv`) and a human-readable report (`data/eda/eda_findings_report.md`) without external table-formatting dependencies[cite: 8].
+
+### Business & Governance Solution
+* **Auditable Handoff for Downstream Modeling & Oversight:** Packaging medians (`p50`), upper-tail thresholds (`p99`), and skew ratios into standardized CSV and Markdown deliverables gives reviewers, auditors, and downstream risk/anomaly models a single source of truth from the EDA phase[cite: 8].
+* **Clear Baseline Before Macro Fiscal Integration:** Establishes baseline procurement and expenditure concentration benchmarks now while leaving a clean extension path to ingest dedicated national and county budget, actual expenditure, recurrent/development split, and revenue datasets[cite: 8].
