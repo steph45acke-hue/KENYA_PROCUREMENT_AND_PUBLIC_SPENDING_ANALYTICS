@@ -503,3 +503,18 @@ Step 3 of `statistical_analysis.ipynb` compiles the moments, correlations, and h
 ### Business & Governance Solution
 * **Defensible, Repeatable Audit & Policy Reporting:** Public procurement oversight, internal audit teams, and executive decision-makers get a standardized report where every percentile, correlation, and hypothesis result carries traceable inputs and cryptographic fingerprints[cite: 4].
 * **Smooth Transition to Risk Scoring & Macro Fiscal Integration:** Having a locked, reproducible statistical baseline in `data/stats/` ensures downstream risk/anomaly scoring and national/county budget/revenue comparisons build on verified non-parametric evidence[cite: 4].
+### Phase 6 — Step 4: Statistical Distribution, Concentration & Rank Correlation Diagnostics (`statistical_analysis_charts.png`)
+
+![Four-panel statistical diagnostic figure showing log10 award distribution, Lorenz spend concentration, log-log buyer spend vs award count, and Spearman vs Pearson correlation forest plot with 95% confidence intervals](docs/statistical_analysis_charts.png)
+
+Step 4 of `statistical_analysis.ipynb` renders a four-panel visual summary combining award-level distribution shape, cumulative spend inequality, buyer-level scaling behavior, and non-parametric vs. parametric correlation estimates with `95%` confidence intervals.
+
+### What the Output Shows
+* **Skewed Award Distribution (`Panel A`):** Across `n = 24,751` positive awards on a $\log_{10}(\text{KES})$ scale, the median (`p50`) sits at `KES 520,000`, while the mean (`KES 11.95M`), `p95` (`KES 20.93M`), and `p99` (`KES 145.32M`) extend far to the right, visually confirming extreme positive skew and heavy upper-tail mass
+* **Extreme Spend Concentration (`Panel B`):** The empirical Lorenz curve hugs the bottom axis up to roughly the `90th` percentile of awards before shooting sharply upward near the top tail, where the **top 1% of awards accounts for 68.2% of total KES value**
+* **Buyer Scaling & Mega-Award Separation (`Panel C`):** Across `n = 414` buyers on a log-log scale, buyer award count and total spend follow a strong monotonic upward trend (`Spearman rho = 0.6528`, `95% CI: [0.59, 0.70]`), while buyers holding at least one `>= KES 1B` mega-award cluster at the highest spend levels (`Pearson r = 0.9557`)
+* **Rank vs. Linear Correlation Gap (`Panel D`):** Comparing `Spearman rho` (`95%` Fisher-$z$ CI) against `Pearson r` (`95%` CI) shows that mega-award association drops from `Pearson r = 0.97` to `Spearman rho = 0.24` once ranks replace raw KES magnitudes, whereas supplier award count shows a small positive rank link (`rho ~ 0.05`) and near-zero linear correlation (`r ~ 0.02`)[cite: 4]
+
+### Business & Governance Solution
+* **Prioritize Top-Decile & Top-Percentile Audits Over Routine Volume Checks:** Because the top `1%` of awards captures `68.2%` of total KES value and mega-award buyers drive steep linear spikes, oversight and risk teams get far higher audit yield by targeting extreme high-value awards and concentrated mega-award buyers rather than treating all transactions equally
+* **Use Rank-Based Metrics Alongside Tail Flags for Fair Comparisons:** Relying on raw linear correlations or mean-based benchmarks obscures rank-level behavior across everyday buyers and suppliers; pairing Spearman $\rho$ (`95%` CIs) with explicit percentile and `>= KES 1B` flags keeps risk scoring grounded and defensible[cite: 4]
