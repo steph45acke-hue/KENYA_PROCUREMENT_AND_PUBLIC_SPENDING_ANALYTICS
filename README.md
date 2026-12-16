@@ -461,3 +461,17 @@ Step 4 consolidates the Step 2 procurement percentile metrics and Step 3 fiscal/
 ### Business & Governance Solution
 * **Auditable Handoff for Downstream Modeling & Oversight:** Packaging medians (`p50`), upper-tail thresholds (`p99`), and skew ratios into standardized CSV and Markdown deliverables gives reviewers, auditors, and downstream risk/anomaly models a single source of truth from the EDA phase[cite: 8].
 * **Clear Baseline Before Macro Fiscal Integration:** Establishes baseline procurement and expenditure concentration benchmarks now while leaving a clean extension path to ingest dedicated national and county budget, actual expenditure, recurrent/development split, and revenue datasets[cite: 8].
+### Phase 6 — Step 1: Distribution Moments, Dispersion, Skewness, Kurtosis & Percentiles (`statistical_moments_summary.csv`)
+
+![Phase 6 Step 1 notebook output showing export of statistical moments summary and distribution diagnostics across procurement and buyer/supplier metrics](docs/Screenshot%20%28436%29.png)
+
+Step 1 of `statistical_analysis.ipynb` computes sample sizes, central tendency, dispersion, shape diagnostics, and upper-tail percentiles across seven procurement and entity-level series, saving the full table to `data/stats/statistical_moments_summary.csv`.
+
+### What the Output Shows
+* **Extreme Right-Skew & Leptokurtic Tail Behavior:** Positive awards (`n = 24,751`) show a mean of `KES 11,953,148.33` (`1.195315e+07`) versus a median of `KES 520,000.00` (`5.200000e+05`), a sample standard deviation of `KES 308,003,731.58` (`CV = 25.77`), Fisher skewness of `112.97`, excess kurtosis of `14,919.77`, and a `99th` percentile (`p99`) of `KES 145,322,820.96` (`1.453228e+08`)[cite: 8].
+* **Consistent Award & Contract Tail Structure:** Including zero-value awards (`n = 25,000`) lowers the median slightly to `KES 500,000.00` while raising skewness to `113.53` and excess kurtosis to `15,069.59`, while positive contracts (`n = 24,751`) mirror the positive awards distribution[cite: 8].
+* **Heavy Entity Concentration Across Buyers & Suppliers:** Buyer totals (`n = 414`) and buyer expenditure shares (`n = 414`) exhibit `CV = 11.61`, skewness of `18.17`, and excess kurtosis of `348.04` (with `p99` share at `1.967200e-02`), while supplier totals (`n = 12,985`) show `CV = 24.91`, skewness of `86.27`, excess kurtosis of `8,438.71`, and `p99` at `KES 210,101,860.48` (`2.101019e+08`)[cite: 8].
+
+### Business & Governance Solution
+* **Reject Parametric / Normal Assumptions on Raw Spend:** With Fisher skewness above `18` across entity totals and above `112` across awards/suppliers—paired with excess kurtosis in the hundreds to tens of thousands—standard mean-and-SD thresholds or z-scores would systematically misclassify normal upper-tail variation or mask concentrated anomalies[cite: 8].
+* **Anchor Thresholds on Non-Parametric Percentiles & Tail Audits:** Pairing medians (`p50`), interquartile ranges, and upper percentiles (`p95`/`p99`) with focused scrutiny on extreme right-tail awards and top-concentrated buyers/suppliers provides a statistically sound foundation for correlation analysis, hypothesis testing, and risk scoring[cite: 8].
