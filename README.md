@@ -489,3 +489,17 @@ Step 2 of `statistical_analysis.ipynb` evaluates linear (Pearson $r$) and monoto
 ### Business & Governance Solution
 * **Separate High-Frequency Buyers from High-Value / Mega-Deal Suppliers:** Because supplier spend correlates only weakly by rank (`rho = 0.0527`) with award count, oversight and procurement-risk teams should monitor **high-value single/mega awards** and **concentrated buyer pipelines** rather than assuming frequent winners automatically capture the largest KES totals[cite: 4].
 * **Report Both Rank Effect Sizes and Confidence Intervals:** Pairing Spearman $\rho$ and `95%` confidence intervals with Pearson $r$ prevents over-interpreting raw linear correlations inflated by extreme right-tail outliers (`>= KES 1B`) while preserving full statistical transparency for audit and policy reviews[cite: 4].
+### Phase 6 — Step 3: Reproducible Statistical Analysis Report (`reproducible_statistical_report.md`)
+
+![Phase 6 Step 3 notebook output showing export of reproducible_statistical_report.md and the SHA-256 artifact reproducibility manifest](docs/Screenshot%20%28438%29.png)
+
+Step 3 of `statistical_analysis.ipynb` compiles the moments, correlations, and hypothesis-test tables into a self-contained report at `data/stats/reproducible_statistical_report.md` alongside a SHA-256 artifact manifest.
+
+### What the Output Shows
+* **Verified Reproducible Report Export:** Writes `data/stats/reproducible_statistical_report.md` complete with runtime versions, deterministic random-seed notes, executive findings, formatted summary tables, and methodology notes[cite: 4].
+* **SHA-256 Integrity Fingerprints Across All Three Statistical Tables:** Records exact row counts and 12-character SHA-256 checksums for `statistical_moments_summary.csv` (`7` rows, `364496de09b4`), `statistical_correlations_summary.csv` (`3` rows, `85ff7eb533aa`), and `statistical_hypothesis_tests.csv` (`2` rows, `0c7d5f99e413`)[cite: 4].
+* **Audit-Ready Provenance Trail:** Links every reported statistic back to a hashed CSV file so reviewers or automated checks can verify that the report matches the underlying data without manual re-calculation[cite: 4].
+
+### Business & Governance Solution
+* **Defensible, Repeatable Audit & Policy Reporting:** Public procurement oversight, internal audit teams, and executive decision-makers get a standardized report where every percentile, correlation, and hypothesis result carries traceable inputs and cryptographic fingerprints[cite: 4].
+* **Smooth Transition to Risk Scoring & Macro Fiscal Integration:** Having a locked, reproducible statistical baseline in `data/stats/` ensures downstream risk/anomaly scoring and national/county budget/revenue comparisons build on verified non-parametric evidence[cite: 4].
