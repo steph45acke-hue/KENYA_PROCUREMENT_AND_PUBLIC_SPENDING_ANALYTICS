@@ -518,3 +518,29 @@ Step 4 of `statistical_analysis.ipynb` renders a four-panel visual summary combi
 ### Business & Governance Solution
 * **Prioritize Top-Decile & Top-Percentile Audits Over Routine Volume Checks:** Because the top `1%` of awards captures `68.2%` of total KES value and mega-award buyers drive steep linear spikes, oversight and risk teams get far higher audit yield by targeting extreme high-value awards and concentrated mega-award buyers rather than treating all transactions equally
 * **Use Rank-Based Metrics Alongside Tail Flags for Fair Comparisons:** Relying on raw linear correlations or mean-based benchmarks obscures rank-level behavior across everyday buyers and suppliers; pairing Spearman $\rho$ (`95%` CIs) with explicit percentile and `>= KES 1B` flags keeps risk scoring grounded and defensible[cite: 4]
+
+### Econometrics — Step 1: Data Loading, Schema & Coverage Audit (`econometrics.ipynb`)
+
+![Econometrics data loading and schema audit showing cleaned_awards.csv with 25,000 rows and 11 columns](docs/Screenshot%20(452).png)
+
+Step 1A of `econometrics.ipynb` loads the cleaned procurement tables from `data/cleaned/` and previews `cleaned_awards.csv` (`25,000` rows × `11` columns, `KES`) before building any panel dataset[cite: 3].
+
+### What the Output Shows
+- **Cleaned File Inventory:** Confirms `cleaned_awards.csv`, `cleaned_awards_suppliers.csv`, `cleaned_contracts.csv`, `cleaned_main.csv`, and `cleaned_parties.csv` are available in `data/cleaned/`
+- **Award Schema & Flags:** Displays `id`, `title`, `value_amount`, `value_currency`, `contractPeriod_startDate`, `main_ocid`, `main_id`, `contractPeriod_endDate`, `description`, `is_zero_value`, and `is_mega_contract_1b`, with missing (`NaN`) end dates and descriptions on sample rows[cite: 3]
+
+### Business & Governance Solution
+- **Prevent Silent Join & Schema Drift:** Confirming OCDS keys, currencies, and indicator columns upfront stops downstream panel builders from assuming complete contract periods or direct county fields[cite: 3].
+
+---
+
+![Econometrics coverage and spend quality audit showing date fields, missing county column, and value_amount counts](docs/Screenshot%20(453).png)
+
+Step 1B of `econometrics.ipynb` audits period fields, county coverage, and `value_amount` quality to test whether a county-year panel can be aggregated directly from `cleaned_awards.csv`[cite: 3, 4].
+
+### What the Output Shows
+- **Date & County Gap:** Identifies `contractPeriod_startDate` and `contractPeriod_endDate` as period fields, while flagging that no explicit county column exists in `cleaned_awards.csv` (requiring `buyer_features.csv` / party mapping)
+- **Spend Quality Counts:** Reports `0` nulls, `249` zeros, `0` negatives, and `24,751` positive awards across `value_amount`[cite: 3, 4]
+
+### Business & Governance Solution
+- **Gate Panel Regressions on Entity Mapping:** Reconciling buyer-to-county lookups and separating zero-value rows (`249` records) before pooled OLS or fixed effects prevents biased estimates from unmapped national entities or non-spend entries[cite: 3, 4].
