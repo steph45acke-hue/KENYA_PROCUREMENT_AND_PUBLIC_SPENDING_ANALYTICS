@@ -544,3 +544,20 @@ Step 1B of `econometrics.ipynb` audits period fields, county coverage, and `valu
 
 ### Business & Governance Solution
 - **Gate Panel Regressions on Entity Mapping:** Reconciling buyer-to-county lookups and separating zero-value rows (`249` records) before pooled OLS or fixed effects prevents biased estimates from unmapped national entities or non-spend entries[cite: 3, 4].
+### Econometrics — Step 2: Entity Mapping & Join Coverage Audit (`econometrics.ipynb`)
+
+![Econometrics entity mapping and join coverage audit showing OCDS key overlap, party roles, and entity_tier spend shares](docs/Screenshot%20(455).png)
+
+Step 2 of `econometrics.ipynb` tests whether `cleaned_awards.csv` can join to buyer metadata in `cleaned_main.csv` and geographic fields in `cleaned_parties.csv` before locking the panel structure[cite: 5].
+
+### What the Output Shows
+* **Partial OCDS Key Overlap:** Both `awards.main_ocid -> main.ocid` and `awards.main_id -> main.id` match `36.6%` of records (`21,193` unique award keys vs. `25,000` rows in `cleaned_main.csv`)[cite: 5].
+* **Geographic Blind Spot in Parties:** `cleaned_parties.csv` (`25,000` rows) splits into `16,474` suppliers and `8,526` buyers, and all non-null address fields (`65.9%`, `1` unique value) belong to suppliers—leaving no usable county column for buyers[cite: 5].
+* **Entity-Tier Coverage Split:**
+  * `County Government`: `2,495` rows (`10.0%` share), `10` unique years, `KES 14.92B` (`5.0%` of total spend)[cite: 5].
+  * `National / Other`: `6,655` rows (`26.6%` share), `10` unique years, `KES 119.16B` (`40.3%` of total spend)[cite: 5].
+  * `Unmatched`: `15,850` rows (`63.4%` share), `14` unique years, `KES 161.77B` (`54.7%` of total spend)[cite: 5].
+
+### Business & Governance Solution
+* **Prevent Biased County Panel Regressions:** Because `63.4%` of rows (`54.7%` of KES spend) remain unmatched on `main_ocid` and buyer addresses are absent from `cleaned_parties.csv`, forcing an all-award `47`-county panel would introduce severe selection and measurement bias[cite: 5].
+* **Anchor Econometrics on Entity-Tiered Subsamples:** Proceed with a matched buyer/entity-year panel (retaining `County Government` vs. `National / Other` indicators) and run county-level fixed effects only as a documented subsample sensitivity check alongside explicit unmatched-share reporting[cite: 5].
