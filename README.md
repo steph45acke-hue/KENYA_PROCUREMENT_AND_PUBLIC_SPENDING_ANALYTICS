@@ -581,3 +581,22 @@ Step 3 of `econometrics.ipynb` aggregates matched OCDS procurement awards into a
 ### Business & Governance Solution
 * **Quarantine Date Anomalies Prior to Fixed Effects:** Filtering out implausible years (such as `1025`) prevents calendar-year dummies from absorbing data-entry corruption instead of genuine macro/fiscal shocks.
 * **Pair Composition Flags With Entity Fixed Effects in Audits:** Because mega-award share (`+9.88`) and zero-value share (`-12.12`) dominate conditional spend levels—and `County Government` vs. `National / Other` baselines diverge—oversight teams should evaluate anomalies within each entity's own historical trajectory (Entity + Year FE) rather than relying solely on pooled comparisons[cite: 4].
+### Econometrics — Step 4: Year Hygiene, VIF Diagnostics, Clean Pooled OLS & Influence Checks (`econometrics.ipynb`)
+
+![Econometrics Step 4 diagnostics showing VIF scores, clean Pooled OLS coefficients with entity-clustered standard errors, and top Cook's distance outliers](docs/Screenshot%20(457).png)
+
+Step 4 of `econometrics.ipynb` filters out the implausible `1025` timestamp anomaly, tests multicollinearity across the continuous predictors, re-estimates **Pooled OLS** with standard errors clustered by `entity_id`, and surfaces the most influential entity-year records using Cook's distance[cite: 3].
+
+### What the Output Shows
+* **Year Hygiene Filter:** Retains `1,127` of `1,128` entity-year rows after quarantining `panel_year = 1025`, removing date-entry corruption before Fixed Effects reporting[cite: 3].
+* **No Multicollinearity Concern:** Variance Inflation Factors are all near `1.00` (`log_award_count`: `1.002281`, `mega_share`: `1.002328`, `zero_share`: `1.000055`), confirming the regressors carry independent information[cite: 3].
+* **Clean Pooled OLS Coefficients (Entity-Clustered SE):**
+  * **Entity-Tier Gap:** `National / Other` records lower conditional log spend than the `County Government` reference group (`coef = -0.9918`, `SE = 0.228`, $z = -4.358$, $p < 0.001$)[cite: 3].
+  * **Award Volume Elasticity:** Higher award counts strongly raise log spend (`log_award_count`: `coef = 1.2054`, `SE = 0.077`, $z = 15.575$, $p < 0.001$)[cite: 3].
+  * **Mega-Award Leverage:** A higher share of `>= KES 1B` awards sharply lifts log spend (`mega_share`: `coef = 9.8751`, `SE = 0.901`, $z = 10.966$, $p < 0.001$)[cite: 3].
+  * **Annual Indicators:** Conditional year shifts are strongest from `2019` to `2022` (peaking in `2020` at `2.1418`, $p = 0.002$), while `2023`–`2026` are mostly statistically indistinguishable from the baseline (`2026` is borderline at `0.9326`, $p = 0.076$)[cite: 3].
+* **High-Influence Records (Cook's Distance):** Terminal truncation hides the `4/N` threshold and the `zero_share` / Two-Way FE rows, but the visible top-leverage entity-years include **Kenya Ports Authority** (`2021`, `10` awards, `KES 0.0`, Cook's D `0.083188`), **Kenya National Highway Authority** (`2020`, `5` awards, `KES 562.0`, Cook's D `0.080184`), **Marsabit County Government** (`2022`, `2` awards, `KES 0.0`, Cook's D `0.055610`), and **Chuka University** (`2022`, `1` award, `KES 527,174,760.0`, Cook's D `0.048425`)[cite: 3].
+
+### Business & Governance Solution
+* **Audit Zero-Value Mega-Entity Rows:** High-leverage records with `KES 0.0` totals (such as Kenya Ports Authority in `2021` and Marsabit County Government in `2022`) point to missing or unpopulated award amounts in OCDS exports and should be verified before policy claims[cite: 3].
+* **Pair Clean Pooled OLS With Two-Way FE Sensitivity:** Because VIF is clean and award volume (`+1.21`) plus mega-share (`+9.88`) dominate conditional spend, export the full untruncated `zero_share` and demeaned Fixed Effects tables to confirm the slopes hold within each procuring entity over time[cite: 3].
