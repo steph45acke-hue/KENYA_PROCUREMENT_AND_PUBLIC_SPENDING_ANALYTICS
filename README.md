@@ -561,3 +561,23 @@ Step 2 of `econometrics.ipynb` tests whether `cleaned_awards.csv` can join to bu
 ### Business & Governance Solution
 * **Prevent Biased County Panel Regressions:** Because `63.4%` of rows (`54.7%` of KES spend) remain unmatched on `main_ocid` and buyer addresses are absent from `cleaned_parties.csv`, forcing an all-award `47`-county panel would introduce severe selection and measurement bias[cite: 5].
 * **Anchor Econometrics on Entity-Tiered Subsamples:** Proceed with a matched buyer/entity-year panel (retaining `County Government` vs. `National / Other` indicators) and run county-level fixed effects only as a documented subsample sensitivity check alongside explicit unmatched-share reporting[cite: 5].
+### Econometrics — Step 3: Entity-Year Panel Construction & Pooled OLS Baseline (`econometrics.ipynb`)
+
+![Econometrics entity-year panel summary and Pooled OLS regression output with entity-clustered standard errors](docs/Screenshot%20(456).png)
+
+Step 3 of `econometrics.ipynb` aggregates matched OCDS procurement awards into an entity-year panel (`1,128` entity-year observations across `413` unique entities) and estimates a baseline **Pooled OLS** regression with `entity_tier` controls, `panel_year` indicators, and standard errors clustered by `entity_id` to predict $\ln(1 + \text{KES})$ spend.
+
+### What the Output Shows
+* **Panel Footprint & Tier Balance:** Covers `1,128` rows and `12` columns across `413` unique procuring entities, split between `National / Other` (`974` entity-years) and `County Government` (`154` entity-years).
+* **Data Hygiene Flag (`1025` Year Outlier):** The reported year range spans `1025` to `2026`, signaling at least one malformed/typo timestamp in the raw date fields that should be filtered to valid modern procurement years before final fixed-effects reporting.
+* **Model Fit:** Achieves $R^2 = 0.4231$ (Adjusted $R^2 = 0.4158$, $N = 1,128$), capturing roughly `42%` of cross-sectional and temporal variation in log total spend.
+* **Key Econometric Coefficients (Entity-Clustered SE):**
+  * **Entity Tier Gap:** Relative to the reference `County Government` baseline, `National / Other` entities show a lower conditional log spend (`coef = -0.9918`, `SE = 0.228`, $z = -4.357$, $p < 0.001$), reflecting composition differences once mega-share, zero-share, and year effects are controlled.
+  * **Mega-Award Leverage:** A higher share of `>= KES 1B` awards strongly increases log spend (`coef = 9.8751`, `SE = 0.901`, $z = 10.961$, $p < 0.001$).
+  * **Zero-Value Drag:** A higher share of zero-value awards sharply depresses log spend (`coef = -12.1240`, `SE = 1.809`, $z = -6.703$, $p < 0.001$).
+  * **Year Dynamics:** Annual indicators from `2018` through `2025` are statistically significant ($p \le 0.007$), peaking in `2020` (`coef = 2.9455`, `SE = 0.531`) before moderating in `2024` (`0.6793`) and rebounding in `2025` (`1.1128`).
+  * **Truncated Term Note:** `log_award_count` sits inside the truncated `...` middle rows of the printed table, so the full summary table should be inspected or exported before citing its exact elasticity.
+
+### Business & Governance Solution
+* **Quarantine Date Anomalies Prior to Fixed Effects:** Filtering out implausible years (such as `1025`) prevents calendar-year dummies from absorbing data-entry corruption instead of genuine macro/fiscal shocks.
+* **Pair Composition Flags With Entity Fixed Effects in Audits:** Because mega-award share (`+9.88`) and zero-value share (`-12.12`) dominate conditional spend levels—and `County Government` vs. `National / Other` baselines diverge—oversight teams should evaluate anomalies within each entity's own historical trajectory (Entity + Year FE) rather than relying solely on pooled comparisons[cite: 4].
