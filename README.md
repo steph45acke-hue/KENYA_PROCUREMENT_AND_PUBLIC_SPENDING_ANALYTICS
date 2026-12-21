@@ -600,3 +600,21 @@ Step 4 of `econometrics.ipynb` filters out the implausible `1025` timestamp anom
 ### Business & Governance Solution
 * **Audit Zero-Value Mega-Entity Rows:** High-leverage records with `KES 0.0` totals (such as Kenya Ports Authority in `2021` and Marsabit County Government in `2022`) point to missing or unpopulated award amounts in OCDS exports and should be verified before policy claims[cite: 3].
 * **Pair Clean Pooled OLS With Two-Way FE Sensitivity:** Because VIF is clean and award volume (`+1.21`) plus mega-share (`+9.88`) dominate conditional spend, export the full untruncated `zero_share` and demeaned Fixed Effects tables to confirm the slopes hold within each procuring entity over time[cite: 3].
+### Econometrics — Step 5: Model Comparison, Residual Diagnostics & Reproducible Export (`econometrics.ipynb`)
+
+![Econometrics Step 5 output showing VIF diagnostics, Pooled OLS vs. Two-Way Fixed Effects comparison table, Breusch-Pagan test, and Cook's distance summary](docs/Screenshot%20(458).png)
+
+Step 5 of `econometrics.ipynb` compares **Pooled OLS** against **Two-Way Fixed Effects (entity + year demeaned)** with entity-clustered standard errors, tests residual heteroskedasticity, summarizes influential entity-year outliers, and exports the comparison table to `reports/econometrics_model_comparison.csv`[cite: 4].
+
+### What the Output Shows
+* **No Multicollinearity:** VIF values remain near `1.00` across `log_award_count` (`1.002281`), `mega_share` (`1.002328`), and `zero_share` (`1.000055`)[cite: 4].
+* **Robust Within-Entity Slopes (Pooled OLS vs. Two-Way FE, $N = 1,127$):**
+  * `log_award_count`: `1.2054` (`SE = 0.0774`, $p < 0.0001$) in Pooled OLS vs. `1.1718` (`SE = 0.0789`, $p < 0.0001$) in Two-Way FE[cite: 4].
+  * `mega_share`: `9.8751` (`SE = 0.9005`, $p < 0.0001$) in Pooled OLS vs. `8.2628` (`SE = 0.7981`, $p < 0.0001$) in Two-Way FE[cite: 4].
+  * `zero_share`: `-12.1240` (`SE = 1.8079`, $p < 0.0001$) in Pooled OLS vs. `-12.8093` (`SE = 2.6023`, $p < 0.0001$) in Two-Way FE[cite: 4].
+* **Heteroskedasticity Confirmed:** Breusch-Pagan rejects homoskedasticity (`LM = 72.97`, $p = 2.269 \times 10^{-10}$; `F = 5.93`, $p = 1.008 \times 10^{-10}$), validating entity-clustered standard errors[cite: 4].
+* **Influence & Zero-Spend Audit:** `39` of `1,127` entity-years (`3.5%`) exceed the Cook's distance threshold (`4/N = 0.00355`), including `6` zero-KES records[cite: 4].
+
+### Business & Governance Solution
+* **Keep Entity-Clustered Fixed Effects as Primary Inference:** Absorbing permanent entity and year shocks trims `mega_share` by ~16% while keeping all three predictors highly significant, protecting oversight flags from entity-size confounding[cite: 4].
+* **Audit High-Leverage Zero-KES Rows & Version Outputs:** Commit `reports/econometrics_model_comparison.csv` alongside `econometrics.ipynb` and verify the `6` influential zero-spend entity-years against source OCDS disclosures before publishing policy briefs[cite: 4].
