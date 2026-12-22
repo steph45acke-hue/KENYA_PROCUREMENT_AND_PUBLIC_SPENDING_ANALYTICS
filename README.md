@@ -641,3 +641,23 @@ Step 6 of `econometrics.ipynb` audits the `6` high-leverage zero-spend (`KES 0`)
 ### Business & Governance Solution
 * **Treat `mega_share` as the Primary Structural Signal & `zero_share` as an Audit Flag:** Because within-entity mega-award leverage (`~8.21–8.26`) survives outlier removal while `zero_share` collapses in significance (`p = 0.2944`), oversight teams should rely on `mega_share` for systemic spend modeling and use `reports/econometrics_zero_kes_audit.csv` for targeted disclosure/data-completeness reviews[cite: 4].
 * **Verify Source OCDS Records Before Policy Claims:** Confirm whether the `6` quarantined rows (especially repeat Marsabit County Government entries and Kenya Ports Authority) reflect genuine zero-value framework awards or missing contract-amount exports[cite: 4].
+### Econometrics — Step 7: Full Sensitivity Comparison & Entity-Tier Interaction (`econometrics.ipynb`)
+
+![Econometrics Step 7 output showing Breusch-Pagan test, untruncated Two-Way Fixed Effects sensitivity comparison table, and Entity Tier by Mega-Share interaction results](docs/Screenshot%20(461).png)
+
+Step 7 of `econometrics.ipynb` closes out the econometrics modeling phase by printing the **untruncated Two-Way Fixed Effects sensitivity comparison** (including `log_award_count`), testing whether the `mega_share` spend elasticity differs between **County Government** and **National / Other** entities, and exporting `reports/econometrics_sensitivity_comparison.csv`[cite: 3].
+
+### What the Output Shows
+* **Heteroskedasticity Baseline Confirmed:** Breusch-Pagan test remains `LM = 72.97` ($p = 2.269 \times 10^{-10}$) and `F = 5.93` ($p = 1.008 \times 10^{-10}$), validating entity-clustered standard errors[cite: 3].
+* **Full Sensitivity Comparison (Two-Way FE, Entity-Clustered SE):**
+  * `log_award_count`: `1.1718` (`SE = 0.0789`, $p < 0.0001$) in full FE vs. `1.1359` (`SE = 0.0753`, $p < 0.0001$) after dropping the `6` influential zero-KES rows (`-3.0680%` change)
+  * `mega_share`: `8.2628` (`SE = 0.7981`, $p < 0.0001$) in full FE vs. `8.2105` (`SE = 0.7838`, $p < 0.0001$) in sensitivity FE (`-0.6322%` change)
+  * `zero_share`: `-12.8093` (`SE = 2.6023`, $p < 0.0001$) in full FE vs. `-1.2212` (`SE = 1.1646`, $p = 0.2944$) in sensitivity FE (`90.4666%` shift toward zero, losing significance)[cite: 3]
+* **Entity Tier × Mega-Share Interaction (Pooled OLS, Baseline = `County Government`):**
+  * `C(entity_tier)[T.National / Other]`: `-0.9842` (`SE = 0.2283`, $p < 0.0001$) — lower baseline log-spend when `mega_share = 0`
+  * `mega_share`: `13.0680` (`SE = 0.9855`, $p < 0.0001$) — mega-contract spend elasticity for `County Government` entities
+  * `C(entity_tier)[T.National / Other]:mega_share`: `-3.2959` (`SE = 1.3098`, $p = 0.0119$) — significantly flatter mega-contract slope for `National / Other` entities (`~9.7721` combined)[cite: 3]
+
+### Business & Governance Solution
+* **Prioritize County-Level Mega-Contract Oversight:** Because `mega_share` drives a steeper marginal spend jump inside `County Government` (`13.0680`) than `National / Other` (`9.7721`), procurement oversight and competitive-bidding audits on contracts `≥ 1B KES` will yield disproportionate fiscal impact at the county level[cite: 3].
+* **Lock Econometrics Artifacts & Move to Visualization:** With `econometrics_model_comparison.csv`, `econometrics_zero_kes_audit.csv`, and `econometrics_sensitivity_comparison.csv` reproducible and exported, the core modeling pipeline is complete and ready for publication-ready charts (Forest plots, Cook's distance quadrants, and tier trend lines) in `docs/charts/`[cite: 3].
