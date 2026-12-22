@@ -618,3 +618,26 @@ Step 5 of `econometrics.ipynb` compares **Pooled OLS** against **Two-Way Fixed E
 ### Business & Governance Solution
 * **Keep Entity-Clustered Fixed Effects as Primary Inference:** Absorbing permanent entity and year shocks trims `mega_share` by ~16% while keeping all three predictors highly significant, protecting oversight flags from entity-size confounding[cite: 4].
 * **Audit High-Leverage Zero-KES Rows & Version Outputs:** Commit `reports/econometrics_model_comparison.csv` alongside `econometrics.ipynb` and verify the `6` influential zero-spend entity-years against source OCDS disclosures before publishing policy briefs[cite: 4].
+### Econometrics — Step 6: Zero-KES Outlier Audit & Sensitivity Analysis (`econometrics.ipynb`)
+
+![Econometrics Step 6 output showing VIF checks, model comparison, Breusch-Pagan test, 6 flagged zero-KES entity-years, and sensitivity Two-Way Fixed Effects](docs/Screenshot%20(459).png)
+
+Step 6 of `econometrics.ipynb` audits the `6` high-leverage zero-spend (`KES 0`) entity-years flagged above the Cook's distance threshold (`4/N = 0.00355`), re-estimates the **Two-Way Fixed Effects** model on the trimmed panel (`N = 1,121`), and exports `reports/econometrics_zero_kes_audit.csv` alongside `reports/econometrics_model_comparison.csv`[cite: 4].
+
+### What the Output Shows
+* **Core Diagnostics Unchanged:** VIF remains near `1.00` (`log_award_count`: `1.002281`, `mega_share`: `1.002328`, `zero_share`: `1.000055`), Breusch-Pagan confirms heteroskedasticity (`LM = 72.97`, $p = 2.269 \times 10^{-10}$; `F = 5.93`, $p = 1.008 \times 10^{-10}$), and Pooled OLS vs. Two-Way FE slopes match the Step 5 baseline[cite: 4].
+* **Flagged Zero-KES Entity-Years (`6` rows, all `zero_share = 1.0000`, `mega_awards = 0`):**
+  * **Kenya Ports Authority** (`entity_id`: `5141.0`, `National / Other`, `2021`, `10` awards, Cook's D `0.0832`)
+  * **Marsabit County Government** (`entity_id`: `5447.0`, `County Government`, `2022`, `2` awards, Cook's D `0.0556`)
+  * **Marsabit County Government** (`entity_id`: `5447.0`, `County Government`, `2026`, `1` award, Cook's D `0.0388`)
+  * **PRECIOUS BLOOD KILUNGU** (`entity_id`: `7339.0`, `National / Other`, `2025`, `5` awards, Cook's D `0.0293`)
+  * **Kitui Water & Sanitation Company** (`entity_id`: `5433.0`, `National / Other`, `2025`, `1` award, Cook's D `0.0094`)
+  * **KISEB** (`entity_id`: `5794.0`, `National / Other`, `2024`, `1` award, Cook's D `0.0053`)[cite: 4]
+* **Sensitivity Two-Way FE ($N = 1,121$, Entity-Clustered SE):**
+  * **`mega_share` Is Highly Robust:** Moves only slightly from `8.2628` (`SE = 0.7981`) in the full FE model to `8.2105` (`SE = 0.7838`, $p < 0.0001$) after excluding the `6` zero-KES rows[cite: 4].
+  * **`zero_share` Is Sensitive to Those 6 Rows:** Drops from `-12.8093` (`SE = 2.6023`) to `-1.2212` (`SE = 1.1646`, $p = 0.2944$) and loses statistical significance once those extreme unpriced entity-years are removed[cite: 4].
+  * **Truncated Row Note:** `log_award_count` is hidden by the `...` truncation in the printed sensitivity table, so inspect or export the full sensitivity DataFrame before citing its trimmed elasticity[cite: 4].
+
+### Business & Governance Solution
+* **Treat `mega_share` as the Primary Structural Signal & `zero_share` as an Audit Flag:** Because within-entity mega-award leverage (`~8.21–8.26`) survives outlier removal while `zero_share` collapses in significance (`p = 0.2944`), oversight teams should rely on `mega_share` for systemic spend modeling and use `reports/econometrics_zero_kes_audit.csv` for targeted disclosure/data-completeness reviews[cite: 4].
+* **Verify Source OCDS Records Before Policy Claims:** Confirm whether the `6` quarantined rows (especially repeat Marsabit County Government entries and Kenya Ports Authority) reflect genuine zero-value framework awards or missing contract-amount exports[cite: 4].
