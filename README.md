@@ -661,3 +661,59 @@ Step 7 of `econometrics.ipynb` closes out the econometrics modeling phase by pri
 ### Business & Governance Solution
 * **Prioritize County-Level Mega-Contract Oversight:** Because `mega_share` drives a steeper marginal spend jump inside `County Government` (`13.0680`) than `National / Other` (`9.7721`), procurement oversight and competitive-bidding audits on contracts `≥ 1B KES` will yield disproportionate fiscal impact at the county level[cite: 3].
 * **Lock Econometrics Artifacts & Move to Visualization:** With `econometrics_model_comparison.csv`, `econometrics_zero_kes_audit.csv`, and `econometrics_sensitivity_comparison.csv` reproducible and exported, the core modeling pipeline is complete and ready for publication-ready charts (Forest plots, Cook's distance quadrants, and tier trend lines) in `docs/charts/`[cite: 3].
+### Visual Summary — Coefficient Stability Forest Plot (`docs/charts/01_forest_plot_models.png`)
+
+![Kenya Procurement Econometrics: Coefficient Stability Across Specifications](docs/charts/01_forest_plot_models.png)
+
+This forest plot compares point estimates and 95% entity-clustered confidence intervals across **Pooled OLS** ($N = 1,127$), **Full Two-Way Fixed Effects** ($N = 1,127$), and **Sensitivity Two-Way Fixed Effects** ($N = 1,121$, excluding the 6 high-leverage zero-KES entity-years)[cite: 4].
+
+### What the Chart Shows
+* **Volume Elasticity (`log_award_count`):** Tightly clustered around `1.14–1.21` across all three specifications, staying well above zero with no material shift after outlier removal.
+* **Mega-Contract Leverage (`mega_share`, ≥ 1B KES):** Remains strongly positive and consistent (`~8.21` in Sensitivity FE, `~8.26` in Full Two-Way FE, and `~9.88` in Pooled OLS), confirming that high-value contract share is a structural driver of spend.
+* **Zero-Spend Sensitivity (`zero_share`):** Strongly negative in Pooled OLS (`~-12.12`) and Full Two-Way FE (`~-12.81`), but shifts sharply toward zero (`~-1.22`) with a 95% CI crossing `0` in Sensitivity FE, showing that the headline penalty is driven by a handful of extreme zero-KES entity-years.
+
+### Business & Governance Solution
+* **Anchor Oversight on `mega_share` and Volume:** Treat mega-contract concentration as a primary fiscal-risk indicator across both Pooled and Two-Way FE baselines.
+* **Treat `zero_share` as an Audit Queue, Not a Standalone Penalty:** Quarantine and verify the 6 flagged zero-KES entity-years against source OCDS disclosures before publishing enforcement or compliance claims.
+### Visual Summary — Influence Diagnostics & Zero-KES Audit (`docs/charts/02_cooks_zero_kes_quadrant.png`)
+
+![Influence Diagnostics: Flagged Zero-KES Entity-Years Above 4/N](docs/charts/02_cooks_zero_kes_quadrant.png)
+
+This diagnostic scatter plots **Cook's distance** (log scale) against **zero-value award share** (`zero_share`), highlighting the `6` quarantined zero-KES entity-years above the `4/N = 0.00355` influence cutoff[cite: 5].
+
+### What the Chart Shows
+* **Extreme Leverage at `zero_share = 1.0`:** All `6` flagged zero-spend entity-years sit at `zero_share = 1.0` and well above the `4/N` dashed threshold (`Kenya Ports Authority (2021)`, `Marsabit County (2022)`, `Marsabit County (2026)`, `PRECIOUS BLOOD KILUNGU (2025)`, `Kitui Water & Sanitation (2025)`, and `KISEB (2024)`)[cite: 5].
+* **Majority of Panel Remains Low-Leverage:** Most non-zero-spend entity-years cluster near `zero_share = 0`, with only a small handful of intermediate-share observations crossing `4/N`[cite: 5].
+* **Label Readability Note:** The stacked red markers at `zero_share = 1.0` cause minor text overlap around the `Marsabit County` annotations, so consider `adjustText` or staggered callouts before final publication[cite: 5].
+
+### Business & Governance Solution
+* **Quarantine & Audit Before Enforcement:** Use `reports/econometrics_zero_kes_audit.csv` to verify whether those `6` records are legitimate zero-value framework awards or incomplete OCDS amount disclosures[cite: 5].
+* **Report Both Samples in Briefs:** Pair the `N = 1,127` baseline with the `N = 1,121` sensitivity run so reviewers see why `zero_share` loses significance once those outliers are excluded[cite: 5].
+### Visual Summary — Entity Tier × Mega-Share Interaction (`docs/charts/03_tier_mega_interaction.png`)
+
+![Mega-Contract Spend Elasticity Differs by Entity Tier (p = 0.0119)](docs/charts/03_tier_mega_interaction.png)
+
+This interaction plot compares the marginal log-spend lift associated with `mega_share` (contracts ≥ 1B KES) across **County Government** and **National / Other** procuring entities, based on the `entity_tier * mega_share` specification ($p = 0.0119$)[cite: 5].
+
+### What the Chart Shows
+* **Steeper County-Level Leverage:** **County Government** entities exhibit a slope of `13.07`, outpacing **National / Other** entities (`9.77`) across the full `0.0–1.0` share range[cite: 5].
+* **Widening Fiscal Gap:** The shaded wedge between the two trajectories expands steadily as `mega_share` rises, reaching a `~3.30` log-spend spread at `mega_share = 1.0`[cite: 5].
+* **Relative Framing:** Because the y-axis plots relative lift ($\Delta \text{log\_total\_kes}$) from a `0` share baseline, it isolates marginal mega-contract sensitivity rather than intercept differences[cite: 5].
+
+### Business & Governance Solution
+* **Prioritize County Mega-Tender Audits:** Concentrate competitive-bidding checks, value-for-money reviews, and contract-variation audits on county-level awards ≥ 1B KES where spend elasticity is highest[cite: 5].
+* **Pair With Baseline Controls:** Combine this slope chart with your baseline tier-intercept table in `README.md` so reviewers see both starting spend levels and marginal mega-contract lift[cite: 5].
+### Visual Summary — Regression Diagnostics Panel (`docs/charts/04_diagnostics_panel.png`)
+
+![Multicollinearity Check (VIF ≈ 1.00) and Heteroskedasticity Pattern (BP LM = 72.97, p < 0.001)](docs/charts/04_diagnostics_panel.png)
+
+This two-panel diagnostic figure validates the core OLS assumptions on the cleaned entity-year panel (`N = 1,127`), pairing a **Variance Inflation Factor (VIF)** multicollinearity check with a **Residuals vs. Fitted** plot for the Pooled OLS specification.
+
+### What the Chart Shows
+* **Zero Multicollinearity (Left Panel):** All three continuous predictors—`zero_share`, `mega_share`, and `log_award_count`—sit right at **VIF ≈ 1.00**, well below the standard `VIF = 5` red dashed threshold, confirming each regressor carries independent variation[cite: 6].
+* **Clear Heteroskedasticity (Right Panel):** Residuals fan out heavily around fitted `log_total_kes` values between `13` and `20`, with extreme negative/positive outliers extending past `-10` and `+10`—visually matching the Breusch-Pagan test result (`LM = 72.97, p < 0.001`)[cite: 6].
+* **Sparse Low-Value Tail:** A small cluster of low-fitted-value observations (around `1` to `6`) sits below the zero line, aligning with the quarantined zero-KES entity-years audited in Step 6[cite: 6].
+
+### Business & Governance Solution
+* **Defend Model Inference With Clustered Standard Errors:** Because residuals are non-constant while predictors remain orthogonal, reporting **entity-clustered standard errors** in both Pooled OLS and Two-Way Fixed Effects directly addresses heteroskedasticity and within-entity serial correlation[cite: 6].
+* **Keep All Three Predictors:** There is no need to drop or combine `log_award_count`, `mega_share`, or `zero_share` for collinearity; each captures a distinct procurement dimension[cite: 6].
