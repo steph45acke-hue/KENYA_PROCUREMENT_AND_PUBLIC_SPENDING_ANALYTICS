@@ -717,3 +717,22 @@ This two-panel diagnostic figure validates the core OLS assumptions on the clean
 ### Business & Governance Solution
 * **Defend Model Inference With Clustered Standard Errors:** Because residuals are non-constant while predictors remain orthogonal, reporting **entity-clustered standard errors** in both Pooled OLS and Two-Way Fixed Effects directly addresses heteroskedasticity and within-entity serial correlation[cite: 6].
 * **Keep All Three Predictors:** There is no need to drop or combine `log_award_count`, `mega_share`, or `zero_share` for collinearity; each captures a distinct procurement dimension[cite: 6].
+### SQLite Staging Setup & Helper (`kibo_analytics.ipynb`)
+
+![SQLite helper function and version check in kibo_analytics.ipynb](docs/Screenshot%20(474).png)
+![Staging tables creation and sqlite_master verification in kibo_analytics.ipynb](docs/Screenshot%20(473).png)
+
+This module initializes the SQLite database (`kibo_analytics.sqlite`), defines a reusable `run_sql()` execution helper with foreign-key enforcement and rollback protection, and creates four raw `TEXT` staging tables (`stg_customers`, `stg_products`, `stg_orders`, `stg_order_items`) for idempotent ingestion[cite: 7, 8].
+
+### What the Output Shows
+* **Runtime & Connection Guard:** Verified `SQLite 3.50.4` against `kibo_analytics.sqlite` using `run_sql()` with `PRAGMA foreign_keys = ON`, parameterized queries, `DataFrame` fetching, and `try/except/finally` rollback/close handling[cite: 8].
+* **Staging Tables Created (`4` tables):**
+  * `stg_customers`
+  * `stg_order_items`
+  * `stg_orders`
+  * `stg_products`[cite: 7]
+* **Schema Isolation Note:** These tables live inside `kibo_analytics.ipynb` alongside the procurement notebooks in the workspace; keep a short note in `README.md` clarifying that Kibo analytics is a separate SQLite staging/warehouse track from the OCDS procurement panel[cite: 7, 8].
+
+### Business & Governance Solution
+* **Land Raw Fields as `TEXT` Before Typing:** Storing identifiers, dates, prices, and flags as `TEXT` in `stg_*` prevents ingestion failures from dirty exports, currency symbols, or mixed date formats before downstream validation[cite: 7].
+* **Standardize Transaction & Audit Logging:** Keep `run_sql()` as the single SQLite entry point so future `INSERT`/transform steps inherit consistent error rollback, connection cleanup, and catalog verification[cite: 7, 8].
