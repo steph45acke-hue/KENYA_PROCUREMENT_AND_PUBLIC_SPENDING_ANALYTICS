@@ -736,3 +736,20 @@ This module initializes the SQLite database (`kibo_analytics.sqlite`), defines a
 ### Business & Governance Solution
 * **Land Raw Fields as `TEXT` Before Typing:** Storing identifiers, dates, prices, and flags as `TEXT` in `stg_*` prevents ingestion failures from dirty exports, currency symbols, or mixed date formats before downstream validation[cite: 7].
 * **Standardize Transaction & Audit Logging:** Keep `run_sql()` as the single SQLite entry point so future `INSERT`/transform steps inherit consistent error rollback, connection cleanup, and catalog verification[cite: 7, 8].
+### Typed Relational Warehouse & Supplier KPIs (`kibo_analytics.ipynb`)
+
+![Typed relational transformation, QA audit, and supplier KPIs in kibo_analytics.ipynb](docs/Screenshot%20(477).png)
+
+Promotes the staged `stg_products` and `stg_orders` tables inside `kibo_analytics.sqlite` into typed `dim_products` and `fact_purchase_orders` tables with foreign-key enforcement, `stock_gap` inventory buffers, Julian-day delivery lead-time metrics, and post-load data-quality checks[cite: 5].
+
+### What the Output Shows
+* **Data-Quality Audit:** `70` rows in `dim_products`, `85` rows in `fact_purchase_orders`, `0` orphan `product_id` references, and `56` products below their reorder threshold (`stock_gap < 0`)[cite: 5].
+* **Supplier Performance (Top 4 Active Suppliers):**
+  * Supplier `4`: `34` orders, `34,850` units ordered, `-1.0` days average delivery variance (early on average)
+  * Supplier `3`: `17` orders, `5,100` units ordered, `1.0` day average delay
+  * Supplier `2`: `17` orders, `1,700` units ordered, `3.0` days average delay
+  * Supplier `1`: `17` orders, `8,500` units ordered, `0.0` days average variance (on schedule)[cite: 5]
+
+### Business & Governance Solution
+* **Prioritize Reorder Triage:** With `56` of `70` products sitting below reorder level, pair `stock_gap < 0` alerts with `delivery_variance_days` so late suppliers (such as Supplier `2` at `+3.0` days) get earlier lead-time buffers[cite: 5].
+* **Keep Track Boundaries Explicit:** Note in `README.md` that this SQLite warehouse track (`kibo_analytics.sqlite`) is separate from the OCDS Kenyan public procurement econometrics pipeline in the same repository[cite: 5].
