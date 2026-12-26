@@ -775,3 +775,18 @@ Materializes `v_reorder_alerts` and `v_supplier_scorecard` inside `kibo_analytic
 * **Minimize Stockout Opportunity Cost (Reorder Triage):** With `56` of `70` SKUs below threshold, allocate working capital by ranking restocks on `est_gap_cost` (`960.0` each for the top `10` Packaging Carton Box SKUs—a **`9,600.0` immediate replenishment exposure** on just those 10 lines) rather than ordering evenly across all SKUs[cite: 3]. That protects revenue-generating inventory first without tying up excess cash.
 * **Reprice Supplier Reliability Risk:** Suppliers `2` and `3` delivered **100% late** (`+3.0` days and `+1.0` day average delays across `17` orders each)[cite: 3]. In economic terms, chronic delay is an implicit surcharge paid through extra safety stock and potential stockouts. Shift marginal volume toward Supplier `4` (`-1.0` day early, `34,850` units) and Supplier `1` (`0.0` delay, `8,500` units), or enforce service-level penalties/discounts on Suppliers `2` and `3`[cite: 3].
 * **Eliminate Information Asymmetry Before Contracting:** Because `avg_supplier_delay_days` returns `NaN` on `product_id = 5` and `17` of Supplier `4`'s `34` orders lack delivery variance counts, clean those missing delivery dates **before** renegotiating contracts—decisions based on partial ledgers risk penalizing or rewarding the wrong vendor[cite: 3].
+### Data-Quality Audit & ETL Null Normalization (`kibo_analytics.ipynb`)
+
+![Audit of stringified NULL delivery dates in fact_purchase_orders](docs/Screenshot%20(487)_2.png)
+![Post-fix verification of true SQL NULLs and scored orders in fact_purchase_orders](docs/Screenshot%20(488).png)
+
+Documents the root-cause audit of `delivery_variance_days` in `fact_purchase_orders` and the ETL fix in `kibo_analytics.sqlite` that normalizes stringified `'NULL'`/`'N/A'` values into true SQL `NULL`s[cite: 5, 6].
+
+### What the Outputs Show
+* **Pre-Fix Audit (`Screenshot (487)_2.png`):** Out of `85` orders, `51` `Delivered` and `17` `Delayed` orders had variance scores, while `17` `Processing` orders (all `product_id = 5`, Supplier `4`, ordered `2026-07-15`, expected `2026-07-20`) contained literal `'NULL'` text in `actual_delivery_date`—causing `missing_actual_date` to read `0` even though `delivery_variance_days` was `None`[cite: 5].
+* **Post-Fix Verification (`Screenshot (488).png`):** After rebuilding `fact_purchase_orders` via `cleaned_orders` and `PRAGMA foreign_keys = ON`, `Processing` now registers `17` true SQL `NULL`s (`true_null_actual_date = 17`, `scored_orders = 0`), while `Delivered` (`51` scored) and `Delayed` (`17` scored) retain full variance coverage (`68` total scored orders)[cite: 6].
+
+### Business & Economic Solution
+* **Prevent False SLA & Scorecard Penalties:** Separating the `17` open `Processing` orders (`scored_orders = 0`) from the `68` completed/delayed orders stops Supplier `4` from being misread as having missing or failing delivery records on half its volume[cite: 5, 6].
+* **Protect Working Capital on Critical SKUs:** Because all `17` open `Processing` lines sit on `product_id = 5` (Packaging Carton Box), procurement should track open-order aging alongside `stock_gap` so delayed replenishment triggers safety-stock buffers or secondary sourcing before stockouts hit revenue[cite: 5, 6].
+* **Enforce Data-Contract Hygiene Before Renegotiation:** Normalizing sentinel strings (`'NULL'`, `'N/A'`, `''`) at ingestion eliminates silent `JULIANDAY()` gaps so vendor scorecards and contract incentives rest on auditable ledger states[cite: 5, 6].
