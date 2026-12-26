@@ -753,3 +753,25 @@ Promotes the staged `stg_products` and `stg_orders` tables inside `kibo_analytic
 ### Business & Governance Solution
 * **Prioritize Reorder Triage:** With `56` of `70` products sitting below reorder level, pair `stock_gap < 0` alerts with `delivery_variance_days` so late suppliers (such as Supplier `2` at `+3.0` days) get earlier lead-time buffers[cite: 5].
 * **Keep Track Boundaries Explicit:** Note in `README.md` that this SQLite warehouse track (`kibo_analytics.sqlite`) is separate from the OCDS Kenyan public procurement econometrics pipeline in the same repository[cite: 5].
+### SQL Views & CSV Exports (`kibo_analytics.ipynb`)
+
+![SQLite view exports, reorder alerts preview, and supplier scorecard in kibo_analytics.ipynb](docs/Screenshot%20(486).png)
+
+Materializes `v_reorder_alerts` and `v_supplier_scorecard` inside `kibo_analytics.sqlite` and exports reproducible summary reports to `reports/kibo_reorder_alerts.csv` (`56` rows) and `reports/kibo_supplier_scorecard.csv` (`4` rows)[cite: 3].
+
+### What the Output Shows
+* **Reorder Alerts (`reports/kibo_reorder_alerts.csv`):** `56` products sit below their reorder level (`stock_gap = -800`, `est_gap_cost = 960.0` across the top `10` Packaging Carton Box SKUs in Warehouse `1` under Supplier `4`, with `avg_supplier_delay_days` showing `NaN` on unmatched product joins)[cite: 3].
+* **Supplier Scorecard (`reports/kibo_supplier_scorecard.csv`):**
+  * Supplier `4`: `34` orders, `34,850` units, `5.0` expected / `4.0` actual lead days (`-1.0` avg delay, `0` late, `17` on-time/early)[cite: 3]
+  * Supplier `3`: `17` orders, `5,100` units, `7.0` expected / `8.0` actual lead days (`+1.0` avg delay, `17` late, `0` on-time/early)[cite: 3]
+  * Supplier `2`: `17` orders, `1,700` units, `10.0` expected / `13.0` actual lead days (`+3.0` avg delay, `17` late, `0` on-time/early)[cite: 3]
+  * Supplier `1`: `17` orders, `8,500` units, `15.0` expected / `15.0` actual lead days (`0.0` avg delay, `0` late, `17` on-time/early)[cite: 3]
+
+### Data-Quality & Governance Notes
+* **Audit the `NaN` join gap:** `product_id = 5` shows `po_count = 17` yet `avg_supplier_delay_days = NaN`, and `on_time_or_early_orders` sums to `17` for Supplier `4` against `34` total orders—verify date formatting or `NULL` `delivery_variance_days` rows in `fact_purchase_orders` before relying on those averages[cite: 3].
+* **Escalate chronic late suppliers:** Suppliers `2` and `3` logged `100%` late orders (`17` of `17` each), so pair reorder triggers with lead-time buffers or backup sourcing[cite: 3].
+
+### Business & Economic Solution
+* **Minimize Stockout Opportunity Cost (Reorder Triage):** With `56` of `70` SKUs below threshold, allocate working capital by ranking restocks on `est_gap_cost` (`960.0` each for the top `10` Packaging Carton Box SKUs—a **`9,600.0` immediate replenishment exposure** on just those 10 lines) rather than ordering evenly across all SKUs[cite: 3]. That protects revenue-generating inventory first without tying up excess cash.
+* **Reprice Supplier Reliability Risk:** Suppliers `2` and `3` delivered **100% late** (`+3.0` days and `+1.0` day average delays across `17` orders each)[cite: 3]. In economic terms, chronic delay is an implicit surcharge paid through extra safety stock and potential stockouts. Shift marginal volume toward Supplier `4` (`-1.0` day early, `34,850` units) and Supplier `1` (`0.0` delay, `8,500` units), or enforce service-level penalties/discounts on Suppliers `2` and `3`[cite: 3].
+* **Eliminate Information Asymmetry Before Contracting:** Because `avg_supplier_delay_days` returns `NaN` on `product_id = 5` and `17` of Supplier `4`'s `34` orders lack delivery variance counts, clean those missing delivery dates **before** renegotiating contracts—decisions based on partial ledgers risk penalizing or rewarding the wrong vendor[cite: 3].

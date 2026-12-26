@@ -1,0 +1,5 @@
+supplier_id,total_orders,total_units_ordered,avg_expected_lead_days,avg_actual_lead_days,avg_delay_days,late_orders,on_time_or_early_orders
+4,34,34850,5.0,4.0,-1.0,0,17
+3,17,5100,7.0,8.0,1.0,17,0
+2,17,1700,10.0,13.0,3.0,17,0
+1,17,8500,15.0,15.0,0.0,0,17
