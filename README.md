@@ -790,3 +790,21 @@ Documents the root-cause audit of `delivery_variance_days` in `fact_purchase_ord
 * **Prevent False SLA & Scorecard Penalties:** Separating the `17` open `Processing` orders (`scored_orders = 0`) from the `68` completed/delayed orders stops Supplier `4` from being misread as having missing or failing delivery records on half its volume[cite: 5, 6].
 * **Protect Working Capital on Critical SKUs:** Because all `17` open `Processing` lines sit on `product_id = 5` (Packaging Carton Box), procurement should track open-order aging alongside `stock_gap` so delayed replenishment triggers safety-stock buffers or secondary sourcing before stockouts hit revenue[cite: 5, 6].
 * **Enforce Data-Contract Hygiene Before Renegotiation:** Normalizing sentinel strings (`'NULL'`, `'N/A'`, `''`) at ingestion eliminates silent `JULIANDAY()` gaps so vendor scorecards and contract incentives rest on auditable ledger states[cite: 5, 6].
+### Refreshed SQL Views & Reconciled CSV Exports (`kibo_analytics.ipynb`)
+
+![Refreshed reorder alerts and reconciled supplier scorecard in kibo_analytics.ipynb](docs/Screenshot%20(489).png)
+
+Rebuilds `v_reorder_alerts` and `v_supplier_scorecard` in `kibo_analytics.sqlite` after `NULL` normalization and re-exports `reports/kibo_reorder_alerts.csv` (`56` rows) and `reports/kibo_supplier_scorecard.csv` (`4` rows) with explicit `open_processing_orders` and `scored_orders` visibility.
+
+### What the Output Shows
+* **Reorder Alerts (`reports/kibo_reorder_alerts.csv`):** All `56` low-stock SKUs remain ranked by `stock_gap` and `est_gap_cost`, with `product_id = 5` (Packaging Carton Box, Warehouse `1`, Supplier `4`) showing `stock_gap = -800`, `est_gap_cost = 960.0`, `po_count = 17`, `open_processing_orders = 17`, and `avg_supplier_delay_days = NaN` because all `17` orders are still in flight (SKUs `10`–`50` show `0` open orders and `NaN` delay).
+* **Reconciled Supplier Scorecard (`reports/kibo_supplier_scorecard.csv`):**
+  * **Supplier `4`:** `34` total orders = `17` `open_processing_orders` + `17` `scored_orders` (`34,850` units, `5.0` expected / `4.0` actual lead days, `-1.0` avg delay, `0` late, `17` on-time/early)
+  * **Supplier `3`:** `17` total orders (`0` open, `17` scored, `5,100` units, `7.0` expected / `8.0` actual lead days, `+1.0` avg delay, `17` late, `0` on-time/early)
+  * **Supplier `2`:** `17` total orders (`0` open, `17` scored, `1,700` units, `10.0` expected / `13.0` actual lead days, `+3.0` avg delay, `17` late, `0` on-time/early)
+  * **Supplier `1`:** `17` total orders (`0` open, `17` scored, `8,500` units, `15.0` expected / `15.0` actual lead days, `0.0` avg delay, `0` late, `17` on-time/early)[cite: 5]
+
+### Business & Economic Solution
+* **Avoid Duplicate Working-Capital Commitments:** Separating `open_processing_orders` from `po_count` prevents buyers from cutting redundant purchase orders on `product_id = 5` while `17` replenishment lines are already in flight—yet the `-800` gap still warrants ETA tracking on those open orders before the `2026-07-20` expected window slips.
+* **Preserve Contract Accountability:** Every supplier row now satisfies `total_orders = open_processing_orders + scored_orders` and `scored_orders = late_orders + on_time_or_early_orders`, giving procurement an auditable basis to reward Supplier `4` (`-1.0` day early) and Supplier `1` (`0.0` variance) while repricing or penalizing Suppliers `2` and `3` (`100%` late).
+* **Surface True Unscored Risk in Triage:** Keeping `avg_supplier_delay_days` as `NaN` when zero orders are completed—rather than masking open pipelines as `0` days delay—prevents false confidence during inventory and economics reviews[cite: 5].
