@@ -808,3 +808,23 @@ Rebuilds `v_reorder_alerts` and `v_supplier_scorecard` in `kibo_analytics.sqlite
 * **Avoid Duplicate Working-Capital Commitments:** Separating `open_processing_orders` from `po_count` prevents buyers from cutting redundant purchase orders on `product_id = 5` while `17` replenishment lines are already in flight—yet the `-800` gap still warrants ETA tracking on those open orders before the `2026-07-20` expected window slips.
 * **Preserve Contract Accountability:** Every supplier row now satisfies `total_orders = open_processing_orders + scored_orders` and `scored_orders = late_orders + on_time_or_early_orders`, giving procurement an auditable basis to reward Supplier `4` (`-1.0` day early) and Supplier `1` (`0.0` variance) while repricing or penalizing Suppliers `2` and `3` (`100%` late).
 * **Surface True Unscored Risk in Triage:** Keeping `avg_supplier_delay_days` as `NaN` when zero orders are completed—rather than masking open pipelines as `0` days delay—prevents false confidence during inventory and economics reviews[cite: 5].
+### Visual Summary: Reorder Triage & Supplier Reliability (`kibo_analytics.ipynb`)
+
+![Two-panel summary of top low-stock SKUs by estimated gap cost and supplier average delivery delay](docs/kibo_supply_chain_summary.png)
+
+Distills `v_reorder_alerts` and `v_supplier_scorecard` into an executive two-panel chart saved to `docs/kibo_supply_chain_summary.png` for quick capital-allocation and vendor-risk review[cite: 6].
+
+### What the Chart Shows
+* **Top Low-Stock SKUs by Estimated Gap Cost (Left Panel):** Eight `Industrial Ball Bearing` SKUs (`ID 1`, `ID 11`, `ID 16`, `ID 21`, `ID 26`, `ID 31`, `ID 36`, `ID 41`) top the replenishment exposure ranking at roughly `2,300` each in estimated gap cost—with zero `open POs` annotated on those top eight lines[cite: 6].
+* **Supplier Scorecard — Avg Delivery Delay (Right Panel):**
+  * **Supplier `2`:** `+3.0d` (`100% late`)
+  * **Supplier `3`:** `+1.0d` (`100% late`)
+  * **Supplier `1`:** `+0.0d` (`0% late`)
+  * **Supplier `4`:** `-1.0d` (`0% late`)[cite: 6]
+
+### Business & Economic Solution
+* **Prioritize Unhedged High-Cost Shortages:** With eight `Industrial Ball Bearing` SKUs carrying the largest `est_gap_cost` (`~18,400` combined exposure across those top 8 lines) and no open PO callouts, working capital should be deployed to these critical SKUs before spreading orders thinly across lower-cost items[cite: 6].
+* **Price Chronic Delay into Vendor Allocation:** Suppliers `2` (`+3.0d`, `100% late`) and `3` (`+1.0d`, `100% late`) impose a hidden lead-time tax that forces higher safety stock; shift marginal volume toward Suppliers `4` (`-1.0d`, `0% late`) and `1` (`0.0d`, `0% late`) or attach SLA delay penalties to late vendors[cite: 6].
+
+### Minor Chart Polish Note
+* In the right panel, the `-1.0d (0% late)` label for **Supplier `4`** overlaps the y-axis label text—expanding `ax2.set_xlim(-1.8, 3.8)` (or placing negative labels inside the green bar in white text) will keep it crisp before presenting to stakeholders[cite: 6].
