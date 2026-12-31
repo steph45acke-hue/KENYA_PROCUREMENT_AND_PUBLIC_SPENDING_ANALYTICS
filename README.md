@@ -828,3 +828,21 @@ Distills `v_reorder_alerts` and `v_supplier_scorecard` into an executive two-pan
 
 ### Minor Chart Polish Note
 * In the right panel, the `-1.0d (0% late)` label for **Supplier `4`** overlaps the y-axis label text—expanding `ax2.set_xlim(-1.8, 3.8)` (or placing negative labels inside the green bar in white text) will keep it crisp before presenting to stakeholders[cite: 6].
+### ML Step 2 Schema Audit: PPRA Parties Dataset (`machine_learning.ipynb`)
+
+![Schema audit output for kenya_ppra_full.csv/full/parties.csv in machine_learning.ipynb](docs/Screenshot%20(501).png)
+
+Runs the Step 2 inventory check in `machine_learning.ipynb` (Python `3.14.0`), which fell back to `kenya_ppra_full.csv\full\parties.csv` (**818,997** rows × **16** columns) because no `data/processed/county_budget_procurement.csv` file was present.
+
+### What the Output Shows
+* **Entity & Identifier Coverage:** Contains OCDS party records (`id`, `name`, `roles`, `main_ocid`, `main_id`, `address_region`, `address_locality`, `address_countryName`, `identifier_id`, `identifier_scheme`, `identifier_legalName`, and contact fields).
+* **High Contact/Address Missingness:**
+  * `contactPoint_telephone`: **87.09%** missing
+  * `contactPoint_email`: **85.75%** missing
+  * `address_postalCode`: **85.19%** missing
+  * `address_streetAddress`: **84.68%** missing
+* **Candidate Column Scan:** Detected `group_cols` (`id`, `main_ocid`, `main_id`, `identifier_id`, `identifier_scheme`, `identifier_legalName`), with `time_cols` (`[]`) and `target_cols` (`[]`) empty—confirming this table is a party directory rather than a budget-absorption panel[cite: 3].
+
+### Procurement & Modeling Implications
+* **Route to Screening & Entity Resolution, Not Absorption Regression:** Because `parties.csv` lacks fiscal dates and absorption targets, use `main_ocid` and `identifier_legalName` for grouped splits (`GroupKFold`), supplier/entity deduplication, and anomaly/screening features—while pointing `DATA_PATH` explicitly to the county budget/execution table for regression.
+* **Treat Contact Fields as Sparse Signals:** Drop raw phone/email/street columns from dense linear models or encode them strictly as completeness indicators (`has_contact_email`, `has_address_region`) to capture disclosure risk in public procurement screening[cite: 3].
