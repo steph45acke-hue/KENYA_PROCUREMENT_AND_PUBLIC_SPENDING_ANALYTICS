@@ -846,3 +846,23 @@ Runs the Step 2 inventory check in `machine_learning.ipynb` (Python `3.14.0`), w
 ### Procurement & Modeling Implications
 * **Route to Screening & Entity Resolution, Not Absorption Regression:** Because `parties.csv` lacks fiscal dates and absorption targets, use `main_ocid` and `identifier_legalName` for grouped splits (`GroupKFold`), supplier/entity deduplication, and anomaly/screening features—while pointing `DATA_PATH` explicitly to the county budget/execution table for regression.
 * **Treat Contact Fields as Sparse Signals:** Drop raw phone/email/street columns from dense linear models or encode them strictly as completeness indicators (`has_contact_email`, `has_address_region`) to capture disclosure risk in public procurement screening[cite: 3].
+### ML Steps 3–4: Disclosure Features, Leakage-Safe Splits & Screening Baseline (`machine_learning.ipynb`)
+
+![Step 3 disclosure features and GroupKFold output](docs/Screenshot%20(503).png)
+![Step 4 Isolation Forest out-of-fold screening output](docs/Screenshot%20(502).png)
+
+Extends `machine_learning.ipynb` (Python `3.14.0`) from the raw PPRA party audit (`818,997` rows × `16` columns) into disclosure-completeness engineering and a 5-fold `GroupKFold` screening comparison (`main_ocid` grouping to prevent same-tender leakage), while locating the candidate fiscal panel `data\eda\eda_national_county_fiscal_summary.csv` for the upcoming regression track.
+
+### What the Outputs Show
+* **Step 3 — Disclosure Features & Split Balance**
+  * Computed binary completeness flags (`has_email`, `has_phone`, `has_address`, `has_identifier`) and `disclosure_score` (mean **1.102** across all `818,997` party rows)
+  * Balanced 5-fold `GroupKFold` validation sizes: `[163800, 163800, 163799, 163799, 163799]`
+  * Discovered the budget/panel candidate `data\eda\eda_national_county_fiscal_summary.csv`
+* **Step 4 — Transparent Rule vs. Out-of-Fold `IsolationForest` (42.2s)**
+  * Balanced out-of-fold scoring across all 5 folds (`163,800`, `163,800`, `163,799`, `163,799`, `163,799` rows)
+  * Rule flag rate (`disclosure_score <= 1`): **84.67%** (`693,469` rows)
+  * Top-quantile `IsolationForest` flag rate: **15.33%** (`125,528` rows), with **0.00%** overlap against the rule alert (`rule_flag=1, iso_flag=0`: `693,469`; `rule_flag=0, iso_flag=1`: `125,528`)[cite: 2, 3]
+
+### Procurement & Modeling Implications
+* **Why Overlap Is 0.00%:** Because `84.67%` of party records are low-disclosure (`rule_flag=1`), the majority class forms the dense core while the minority high-disclosure records (`rule_flag=0`) sit in sparser corners—so `IsolationForest` treats rare completeness as the top anomaly tail rather than agreeing with an opacity rule[cite: 2, 3].
+* **Next Modeling Routing:** Point the regression track directly at `data\eda\eda_national_county_fiscal_summary.csv`, and add `LOF` plus precision/recall-style alert diagnostics on a grouped entity/county table before finalizing the model card[cite: 3].
